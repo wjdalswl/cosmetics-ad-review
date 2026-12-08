@@ -206,3 +206,19 @@ Trial에는 원본 파일 7일 보관이 안내돼 있습니다. 이는 플랫�
 - [분류·추출](https://docs.be-myagent.ai/provider-guide/flow/templates/extract): 첨부 채팅 입력 → Agent(계산기 도구) → 채팅 출력.
 - [문서 질의응답](https://docs.be-myagent.ai/provider-guide/flow/templates/knowledge): 저장소 파일 불러오기의 문서 내용 → 프롬프트 → 모델 → 출력. 원본 바이너리를 외부로 넘기는 구성은 아닙니다.
 - [세션 작업 공간](https://docs.be-myagent.ai/provider-guide/flow/templates/workspace): 실제 `input/` 파일 처리와 `out/` 결과 파일 생성. 배포 Agent API 호출에서만 동작한다는 제약은 동일합니다.
+
+
+## 별도 HTTP 업로드 확장 실측
+
+2026-12-09 커밋 `57e8445`를 [시험 배포 #48089666545](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48089666545)로 staging에 배포했습니다. `upload: {}`, `maxInlineBytes: 0`과 `x-mcp-file`을 광고하고 실제 PUT 수신·해시 검증·재호출 확인 기능을 제공한 상태로 시험했습니다.
+
+| 시험 | 관찰 결과 |
+| --- | --- |
+| 인증된 직접 HTTP 호출 | discovery·도구 스키마 확인. 지원 선언 없는 호출은 HTTP 400·JSON-RPC -32021. 선언 있는 호출은 `upload_required` → 같은 Worker에 PUT 204 → 재호출 `matched: true`, 1,997 bytes |
+| 빌더 자연어 요청, 00:10:38 KST | 입력 필터가 프롬프트 공격으로 분류해 0.5초 만에 차단. 파일 전송 지원 판단 근거로 사용하지 않음 |
+| 일반 문장으로 요청, 00:11:11 KST·16.8초 | 실제 파일 연결 정보가 없다는 응답, 도구 미호출. 모델 설명만으로 미지원 결론을 내리지 않음 |
+| 알려진 메타데이터 대조, 00:11:31 KST·9.7초 | 실제 `tools/call`에서 파일 필드 있음, `files_upload_declared: false`, HTTP 400. 고정 이벤트 `not_supported`, 수신 0 bytes. 화면에도 Missing required client capabilities 오류 표시 |
+
+대조의 ID는 플랫폼 첨부 ID가 아닌 시험용 식별자입니다. 빌더가 서버의 확장 광고와 파일 도구를 읽은 뒤에도 요청별 지원 선언은 없었습니다. 이 실행은 업로드 협의 단계에서 종료됐고 빌더가 원본을 PUT한 성공 기록은 없습니다. 직접 호출의 성공은 서버 수신 검증만 의미하며, 빌더 → 원본 R2 저장 → B 연동 완료가 아닙니다. 플랫폼 전체나 승인 후 배포 API의 동작까지 불가능하다고 확대하지 않습니다.
+
+제품 테스트 147개·메타데이터 테스트 14개·로컬/staging/production dry-run 빌드가 통과했습니다. 인증·만료·토큰 위조·인자 변경·재시도·기존 echo·정리 연결을 별도 리뷰했습니다. 시험 Agent는 원래 echo 지시문·도구로 복원하고 저장·재조회했으며 Playground의 합성 첨부도 해제했습니다. 세 플래그를 false로 되돌렸고 종료 배포·원격 확인을 진행합니다. 최종 파트너 Agent 구성은 변경하지 않았습니다.
