@@ -1,3 +1,4 @@
+import { handleMcpRequest } from './mcp/server';
 import {
   deleteExpiredEvidence, EvidenceStorageError, readEvidenceFile, requireUuid, retentionDays, secretMatches, uploadEvidenceFiles,
 } from './shared/storage/evidence';
@@ -5,11 +6,12 @@ import {
 export interface Env {
   EVIDENCE_BUCKET: R2Bucket;
   UPLOAD_API_KEY?: string;
+  MCP_API_KEY?: string;
   EVIDENCE_RETENTION_DAYS?: string;
 }
 
 // Bound multipart parsing as well as the individual files; do not trust Content-Length alone.
-export const MAX_REQUEST_BYTES = 42 * 1024 * 1024;
+const MAX_REQUEST_BYTES = 42 * 1024 * 1024;
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 
 function json(value: unknown, status: number, headers: Record<string, string> = {}): Response {
@@ -75,6 +77,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const path = new URL(request.url).pathname;
+      if (path === '/mcp') return await handleMcpRequest(request, env.MCP_API_KEY);
       if (path === '/api/evidence') {
         if (request.method !== 'POST') return json({ error: { code: 'METHOD_NOT_ALLOWED', message: 'POST 요청을 사용해 주세요.' } }, 405, { Allow: 'POST' });
         if (!env.UPLOAD_API_KEY || env.UPLOAD_API_KEY.length < 32) {

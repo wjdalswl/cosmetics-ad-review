@@ -1,6 +1,6 @@
 # Cosmetics Ad Review
 
-Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로젝트입니다. Cloudflare Workers·TypeScript를 사용하며 기존 개인 테스트 코드를 이식하지 않고 새로 개발합니다. 현재는 증빙 PDF 업로드·R2 저장·신청별 파일 조회와 보관 만료 후 자동 삭제를 구현했습니다. 광고 검사·OCR·검색·증빙 대조와 MCP·빌더 연결은 각 담당자가 이어서 구현합니다.
+Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로젝트입니다. Cloudflare Workers·TypeScript를 사용하며 기존 개인 테스트 코드를 이식하지 않고 새로 개발합니다. 현재는 증빙 PDF 업로드·R2 저장·신청별 파일 조회·보관 만료 후 자동 삭제와 MCP 테스트 도구 `echo`를 구현했습니다. 광고 검사·OCR·검색·증빙 대조, 실제 빌더 연결과 운영 배포는 각 담당자가 이어서 구현합니다.
 
 ## 담당
 
@@ -21,11 +21,11 @@ git clone https://github.com/wjdalswl/cosmetics-ad-review.git
 cd cosmetics-ad-review
 npm ci
 cp .env.example .dev.vars
-# .dev.vars의 UPLOAD_API_KEY를 32자 이상의 임의 비밀 값으로 설정
+# .dev.vars의 UPLOAD_API_KEY와 MCP_API_KEY에 서로 다른 32자 이상의 임의 비밀 값 설정
 npm run dev
 ```
 
-로컬 개발은 Wrangler의 로컬 R2를 사용하며 실제 Cloudflare 저장소에 업로드하지 않습니다. `.dev.vars`는 Git에서 제외합니다. 빌더·MCP 연결과 운영 배포는 아직 수행하지 않았습니다.
+로컬 개발은 Wrangler의 로컬 R2를 사용하며 실제 Cloudflare 저장소에 업로드하지 않습니다. `.dev.vars`는 Git에서 제외합니다. MCP는 로컬 `/mcp`에서 호출할 수 있으며, 실제 빌더 연결과 운영 배포는 아직 수행하지 않았습니다. [MCP 로컬 호출 방법](src/mcp/README.md)을 참고하세요.
 
 1. [공통 요청 계약](docs/api-contract.md), [증빙 저장·조회 안내](docs/evidence-storage.md)와 자기 담당 폴더의 README를 확인합니다.
 2. 이슈를 만들고 **실제 이슈 번호**로 브랜치를 생성합니다. 아래 `12`는 예시입니다.
@@ -45,6 +45,7 @@ git switch -c '#12/b-document-parser'
 - [협업 규칙](CONTRIBUTING.md)
 - [이슈·PR·라벨 규칙](docs/workflow.md)
 - [공통 입출력](docs/api-contract.md)
+- [MCP 연결·테스트 도구 사용법](src/mcp/README.md)
 - [B 작업 시작 안내](docs/b-handoff.md)
 - [리뷰 기준](docs/code-review-standards.md)
 
@@ -52,7 +53,7 @@ API 키, 실제 신청자 정보, 비공개 보고서, 업로드 파일과 생�
 
 ## 현재 실행할 수 있는 검사
 
-타입·계약·저장/조회·자동 삭제·HTTP 테스트와 GitHub 메타데이터 검사, 배포 없는 Worker 빌드를 실행합니다.
+타입·계약·저장/조회·자동 삭제·HTTP·MCP 테스트와 GitHub 메타데이터 검사, 배포 없는 Worker 빌드를 실행합니다.
 
 ```bash
 npm run check

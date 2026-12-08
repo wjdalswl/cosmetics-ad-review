@@ -1,0 +1,52 @@
+import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
+import { z } from 'zod';
+import { secretMatches } from '../shared/storage/evidence';
+
+const MAX_TEXT_LENGTH = 2_000;
+const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+
+function createServer(): McpServer {
+  const server = new McpServer({ name: 'cosmetics-ad-review', version: '0.1.0' });
+  server.registerTool('echo', {
+    title: 'MCP 연결 확인',
+    description: '연결 테스트용입니다. text를 그대로 반환하며 광고 검토·파일 저장·외부 API 호출을 수행하지 않습니다.',
+    inputSchema: z.object({
+      text: z.string().min(1).max(MAX_TEXT_LENGTH).regex(/\S/, '공백이 아닌 문구를 입력해 주세요.'),
+    }).strict(),
+    outputSchema: z.object({ text: z.string() }).strict(),
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  }, async ({ text }) => ({
+    content: [{ type: 'text', text }],
+    structuredContent: { text },
+  }));
+  return server;
+}
+
+// The SDK creates a fresh server per exchange, including 2025-era stateless clients.
+const handler = createMcpHandler(createServer, { legacy: 'stateless', maxRequestBodySize: 32 * 1024 });
+
+function rejected(status: number, message: string): Response {
+  return Response.json({ jsonrpc: '2.0', id: null, error: { code: -32000, message } }, {
+    status,
+    headers: { ...PRIVATE_HEADERS, ...(status === 401 ? { 'WWW-Authenticate': 'Bearer realm="mcp"' } : {}) },
+  });
+}
+
+export async function handleMcpRequest(request: Request, apiKey?: string): Promise<Response> {
+  // Server-to-server clients need no Origin. Browser origins must match this endpoint exactly.
+  const origin = request.headers.get('Origin');
+  if (origin !== null && origin !== new URL(request.url).origin) {
+    return rejected(403, '허용되지 않은 Origin입니다.');
+  }
+  if (!apiKey || apiKey.length < 32 || apiKey.length > 512 || /\s/.test(apiKey)) {
+    return rejected(503, 'MCP 인증 설정이 필요합니다.');
+  }
+  const token = request.headers.get('Authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1];
+  if (!token || token.length > 512 || !await secretMatches(token, apiKey)) {
+    return rejected(401, 'MCP 인증 정보를 확인해 주세요.');
+  }
+  const response = await handler.fetch(request);
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(PRIVATE_HEADERS)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
