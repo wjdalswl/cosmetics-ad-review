@@ -18,11 +18,11 @@ Wrangler의 R2 바인딩과 `vars`는 환경 사이에서 상속되지 않으므
 
 `main`은 A·B 개발 결과를 합치는 통합 브랜치입니다. 작업 브랜치는 계속 `main`에서 만들고 `main`으로 PR을 보냅니다. 검증된 버전을 운영에 반영할 때만 **`main → production` PR**을 **Create a merge commit**으로 병합하고 production 수동 배포를 실행합니다. 기능 PR의 squash 병합 방식은 유지합니다. 기본 브랜치는 `main`으로 유지하므로 기존 이슈·PR 흐름을 옮길 필요가 없습니다.
 
-`production` 브랜치는 최초에 현재 main에서 분기하지만, 브랜치 생성 자체가 서비스 완성이나 실서버 배포를 뜻하지 않습니다. 이 배포 설정 PR이 main에 머지된 뒤 production으로도 반영되어야 production 브랜치에서 해당 워크플로를 실행할 수 있습니다. 브랜치별 배포 규칙은 GitHub Environment가 제한하며, PR 리뷰 규칙과는 별개입니다.
+`production` 브랜치는 최초에 현재 main에서 분기하지만, 브랜치 생성 자체가 서비스 완성이나 실서버 배포를 뜻하지 않습니다. 배포 설정은 main에 반영되었습니다. production 브랜치에서도 해당 워크플로를 실행하려면 검증한 main을 릴리스 PR로 반영해야 합니다. 브랜치별 배포 규칙은 GitHub Environment가 제한하며, PR 리뷰 규칙과는 별개입니다.
 
-## 먼저 할 일: 테스트 서버 한 번 배포하기
+## 최초 환경 준비: 로컬 Wrangler로 배포하기
 
-GitHub 배포 자동화를 연결하기 전에도 로컬 Wrangler로 배포할 수 있습니다. Node.js 22.12 이상을 사용합니다.
+아래는 최초 Worker와 버킷을 준비할 때의 절차입니다. staging은 이미 준비되어 있으므로 일상적인 재배포에는 아래 Actions 절차를 사용합니다. Node.js 22.12 이상을 사용합니다.
 
 ```bash
 npm ci
@@ -55,9 +55,9 @@ npx wrangler deploy --env staging --secrets-file .dev.vars.staging.deploy.json
 
 각 원격 환경은 증빙 보관 기간 7일과 매시간 정리 Cron(`0 * * * *`)을 갖습니다. 만료된 증빙은 즉시 조회가 차단되고 다음 성공한 정리 실행에서 물리 삭제됩니다. Cron 등록 확인과 실제 예약 실행 관찰은 구분합니다.
 
-## 이후 할 일: GitHub Actions에서 환경을 선택해 배포하기
+## GitHub Actions에서 환경을 선택해 배포하기
 
-이 PR이 `main`에 머지된 뒤 Actions의 **Deploy Cloudflare Worker → Run workflow**에서 실행합니다.
+Actions의 **Deploy Cloudflare Worker → Run workflow**에서 실행합니다. staging의 인증 설정과 실제 배포를 확인했으며, production은 별도로 준비합니다.
 
 1. 테스트 배포는 **Use workflow from**에서 `main` 또는 작업 브랜치(`#번호/a-기능`, `#번호/b-기능`)를 선택합니다. 실서버 배포는 `production` 브랜치를 선택합니다.
 2. `target_environment`에서 `staging` 또는 `production`을 선택합니다.
@@ -74,9 +74,11 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 | `MCP_API_KEY` | Environment secret | 해당 환경의 MCP 호출 키 |
 | `UPLOAD_API_KEY` | Environment secret | 해당 환경의 증빙 업로드 키 |
 
-**MCP·업로드 키는 환경마다 다른 값을 사용합니다.** 기존에 로컬에서 배포한 환경은 같은 키를 등록해 의도치 않은 키 교체를 피합니다. Cloudflare 배포 토큰은 공식 `Edit Cloudflare Workers` 템플릿을 기준으로 해당 계정에 범위를 제한해 만듭니다. 토큰은 채팅이나 Git에 붙여넣지 않고 GitHub secret에 직접 등록합니다. 워크플로는 임시 JSON 파일로 Worker secret을 전달하고 종료 시 제거합니다.
+**MCP·업로드 키는 환경마다 다른 값을 사용합니다.** 기존에 로컬에서 배포한 환경은 같은 키를 등록해 의도치 않은 키 교체를 피합니다. 토큰은 채팅이나 Git에 붙여넣지 않고 GitHub secret에 직접 등록합니다. 워크플로는 임시 JSON 파일로 Worker secret을 전달하고 종료 시 제거합니다.
 
-실서버 첫 배포 전에는 `cosmetics-ad-review-production-evidence` 버킷과 실서버용 키·배포 토큰을 준비합니다. **환경 설정 파일이나 GitHub Environment를 만든 것만으로 실서버가 실행되지는 않습니다.** 기능 준비 후 production을 선택해 최초 배포합니다.
+배포에는 **Account API token → Specified Workers → 해당 환경 Worker만 선택 → Editor** 권한을 사용합니다. staging은 `cosmetics-ad-review-staging`만 허용하며 production용 토큰과 분리합니다. 기존 Worker의 코드·secret·Cron 변경과 기존 R2 바인딩을 포함한 배포에 별도 R2 Read/Edit 또는 Zone 권한은 필요하지 않습니다. 버킷 생성이나 객체 직접 조회는 이 배포 토큰의 역할에 포함하지 않습니다. [Workers 권한](https://developers.cloudflare.com/workers/authorization/workers/), [계정 토큰 생성](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/)을 참고하세요.
+
+처음 생성하는 Worker는 개별 Worker 범위 토큰으로 만들 수 없습니다. 실서버 첫 배포 전에는 계정 소유자가 `cosmetics-ad-review-production-evidence` 버킷과 production 전용 키를 준비하고, Worker 생성 권한으로 `cosmetics-ad-review-production`을 최초 배포합니다. 이후 해당 Worker만 선택한 Editor 토큰을 GitHub production 환경에 등록해 수동 재배포합니다. **환경 설정 파일이나 GitHub Environment를 만든 것만으로 실서버가 실행되지는 않습니다.**
 
 ## 원격 검증과 빌더 연결
 
@@ -99,13 +101,34 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 ## 현재 확인한 상태 (2026-12-08)
 
-- staging MCP: `https://cosmetics-ad-review-staging.cosmetics-ad-checker.workers.dev/mcp`
-- 초기 배포 버전: `a591f5e9-b0af-4450-9513-404ef5cbbcfe`. runtime은 MCP PR #16까지의 코드이며, 이 PR의 staging 설정으로 배포했습니다. 작업 중 main에 추가된 B의 PDF 추출 #19는 이 원격 검증 범위에 포함하지 않습니다.
-- 원격 초기화·도구 목록·echo 원문 반환·입력 오류·인증 실패 확인을 통과했습니다.
-- 작은 합성 PDF 업로드·원본 바이트 조회·신청 토큰 및 파일 소속 검사를 통과했습니다. 테스트 PDF 한 개는 정상 보관 기간에 따라 만료됩니다.
-- 7일 보관 설정과 매시간 Cron 등록을 확인했습니다. 실제 7일 경과와 예약 정리 실행은 아직 관찰하지 않았습니다.
-- GitHub `staging`·`production` Environment와 브랜치별 제한을 설정했습니다. 배포용 변수·secret 등록 및 Actions를 통한 실제 배포는 후속 작업입니다.
-- 실서버 Worker·R2 버킷과 빌더 연결은 아직 준비하지 않았습니다. production 브랜치에는 최초 기준 코드만 있으며, 제출 준비 후 main의 검증된 변경을 PR로 반영합니다.
+| 항목 | 확인한 값 |
+| --- | --- |
+| 배포 환경 | staging / `cosmetics-ad-review-staging` |
+| 실행 | [GitHub Actions #48047519831](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48047519831), 수동 실행 성공 |
+| 배포 시각 | 2026-12-08 20:13:27 KST |
+| 브랜치·커밋 | `main` / `3ed4b55356c0d0e94a2d1b8ef69c091502263066` |
+| Worker 버전 | `0f96f220-8604-42c2-934b-1f8483cf3ec7` |
+| MCP 주소 | `https://cosmetics-ad-review-staging.cosmetics-ad-checker.workers.dev/mcp` |
+| 배포 전 검사 | 타입 검사, 제품 테스트 109개, 메타데이터 테스트 14개, 로컬·staging·production의 배포 없는 빌드 통과 |
+| 배포 토큰 | `github-cosmetics-staging-deploy`: staging Worker만 Individual Worker Editor, 90일, 발급 화면 기준 만료일 2027-03-08 |
+
+GitHub staging Environment의 계정 변수와 배포·MCP·업로드 secret을 등록하고 위 실행으로 실제 배포를 확인했습니다. 토큰 값은 기록하지 않습니다. 만료 전 Cloudflare에서 새 토큰을 발급하고 GitHub staging의 `CLOUDFLARE_API_TOKEN`을 교체해야 이후 배포를 계속할 수 있습니다.
+
+재배포한 서버에서 다음을 확인했습니다.
+
+- MCP `initialize`, 초기화 완료 알림, `tools/list`, `echo` 원문 보존, 잘못된 입력의 `isError`, 인증 누락·잘못된 키의 거부를 통과했습니다.
+- 작은 합성 PDF 업로드와 원본 바이트 조회, `Cache-Control: no-store`, 신청 토큰과 파일 소속 검사를 통과했습니다. 검사에 사용한 임시 PDF는 정상 보관 기간을 따릅니다.
+- 빌더 편집기의 채팅 출력 카드에서 `echo-CD-48047519831`을 포함한 입력을 실행해 에이전트·최종 출력의 원문 일치를 확인했습니다. 같은 실행의 `tool_start`·`tool_end` 로그와 `is_error: false`도 확인했습니다. [재현 절차](../builder/README.md#재배포-후-연결-확인)를 참고하세요.
+
+B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 Actions의 제품 테스트에서 검사했습니다. 원격 공개 도구는 여전히 `echo` 하나이며, 이번 원격 검사는 PDF 저장·조회까지입니다. PDF 추출의 원격 호출·OCR·광고 주장 대조를 검증한 것은 아닙니다.
+
+이전 로컬 최초 배포 버전은 `a591f5e9-b0af-4450-9513-404ef5cbbcfe`입니다. 당시 검증은 MCP PR #16까지의 runtime과 staging 설정을 대상으로 했으며, 현재 Actions 배포 기록과 구분합니다.
+
+남은 작업과 검증 범위는 다음과 같습니다.
+
+- 7일 보관 설정과 매시간 Cron 등록은 확인했습니다. 실제 7일 경과와 예약 정리 실행, 최대 크기·동시 요청·대량 정리 성능은 아직 관찰하지 않았습니다.
+- 빌더의 필수 입력 오류 표시, 신청 항목·첨부·실제 광고 검토 도구 연결은 후속 작업입니다.
+- GitHub staging·production Environment와 브랜치별 제한은 설정했습니다. 실서버 Worker·R2 버킷·전용 자격 증명과 production용 빌더는 아직 준비하지 않았습니다. production 브랜치에는 최초 기준 코드만 있으며, 제출 준비 후 main의 검증된 변경을 릴리스 PR로 반영합니다.
 
 ## 공식 참고
 
