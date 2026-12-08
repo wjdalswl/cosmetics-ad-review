@@ -185,3 +185,24 @@ no real efficacy evidence.
 > Playground·Marketplace 채팅에 첨부한 PDF 원본을 외부 Streamable HTTP MCP 서버가 받을 공식 방법이 있나요? 있다면 지원 노드, 파일 참조·다운로드 형식, 인증·만료 규약은 무엇인가요?
 
 원본 전달 방법이 확인되기 전에는 임의의 다운로드 URL, 첨부 필드나 API를 만들어 연결한 것으로 기록하지 않습니다.
+
+
+## 공개 예시 Agent의 문서 처리 조사
+
+2026-12-08 Marketplace의 상세·Trial 입력 화면과 공급자 공개 목록을 확인했습니다. 공개 화면에는 빌더 연결도·소스·복제 메뉴가 없어서 내부 노드나 외부 MCP에 보내는 데이터 형식은 확인하지 못했습니다.
+
+| 예시 | 공개된 입력·처리 제한 | 확인할 수 없는 것 |
+| --- | --- | --- |
+| [긴 문서 요약 비교](https://www.be-myagent.ai/agents/af-agent-95f2afd9) | PDF·DOCX·TXT·MD 입력, 스캔 이미지처럼 글자를 읽을 수 없는 파일은 처리 불가, Markdown 결과 | 원본 바이트의 도구 전달 여부 |
+| [안내문 기반 FAQ 상담원](https://www.be-myagent.ai/agents/af-faq-45e643be) | 안내문에서 근거 문장을 찾아 답변, 글자를 읽을 수 없는 스캔 파일은 처리 불가 | 원본 파일 참조·다운로드 API |
+| [반복 문서 일괄 작성](https://www.be-myagent.ai/agents/af-agent-b45e329a) | 양식과 CSV·XLSX 명단 입력, 결과는 글로 제공, 파일 생성·인쇄·발송은 하지 않음 | 원본 양식의 바이너리를 유지하는 구현 |
+| [엑셀 CSV 분석 리포트](https://www.be-myagent.ai/agents/af-csv-92eac811) | 표 계산·검산, Markdown 리포트, 차트 이미지 생성과 파일 수정·저장은 하지 않음 | 외부 도구가 원본 XLSX를 직접 여는지 여부 |
+
+Trial에는 원본 파일 7일 보관이 안내돼 있습니다. 이는 플랫폼 보관 정책이며 외부 MCP의 원본 접근 권한을 뜻하지 않습니다. 위 기능은 추출한 텍스트·표로도 구현할 수 있으므로 기능 설명만으로 원본 전달을 확정하지 않습니다. 실제 내부 구성을 확인한 결과와도 구분합니다. 사용자의 요청에 따라 고객지원 문의는 발송하지 않았습니다.
+
+
+가까운 공식 제작 템플릿은 다음과 같습니다. 이를 위 상품의 실제 내부 구성으로 간주하지 않습니다.
+
+- [분류·추출](https://docs.be-myagent.ai/provider-guide/flow/templates/extract): 첨부 채팅 입력 → Agent(계산기 도구) → 채팅 출력.
+- [문서 질의응답](https://docs.be-myagent.ai/provider-guide/flow/templates/knowledge): 저장소 파일 불러오기의 문서 내용 → 프롬프트 → 모델 → 출력. 원본 바이너리를 외부로 넘기는 구성은 아닙니다.
+- [세션 작업 공간](https://docs.be-myagent.ai/provider-guide/flow/templates/workspace): 실제 `input/` 파일 처리와 `out/` 결과 파일 생성. 배포 Agent API 호출에서만 동작한다는 제약은 동일합니다.

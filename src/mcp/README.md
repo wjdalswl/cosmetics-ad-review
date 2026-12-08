@@ -97,3 +97,14 @@ Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo`
 
 - [Cloudflare 공식 최소 MCP 예제](https://github.com/cloudflare/agents/tree/main/examples/mcp-server)
 - [MCP HTTP 전송 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
+
+
+## 별도 HTTP 업로드 시험
+
+`MCP_FILE_UPLOAD_PROBE="true"`에서는 현대 프로토콜에 `probe_pdf_upload`를 제공하고 파일 확장의 `upload: {}`, `maxInlineBytes: 0`을 광고합니다. 이 플래그가 켜지면 inline 시험보다 우선합니다. 기본·production에서는 꺼져 있고 legacy에는 echo만 제공합니다.
+
+지정 합성 PDF의 메타데이터를 받은 뒤 클라이언트가 업로드 지원을 선언했을 때만 `upload_required`를 반환합니다. 선언이 없으면 JSON-RPC `-32021`과 `requiredCapabilities`로 거절합니다. 모델이 원본 데이터·파일 참조·주소를 만들어 내도록 하지 않습니다.
+
+업로드 대상은 같은 Worker의 `PUT /mcp/file-upload-probe`이며, 별도로 서명한 2분 토큰을 전용 헤더에 담고 `credentials: omit`을 사용합니다. 기존 MCP 인증 키는 보내지 않습니다. 원본 1,997 bytes의 해시·PDF 형식을 검사한 뒤 바이트를 버리고 R2에 만료 시각이 있는 수신 확인 기록만 남깁니다. 이후 같은 인자와 서명된 `requestState`로 재호출하면 실제 수신 기록을 대조합니다. 만료·위조·인자 변경은 거절하고, 시간별 정리 작업이 만료 기록을 삭제합니다.
+
+결과와 `mcp_file_upload_probe` 로그는 고정 결과 코드·바이트 수만 포함합니다. URL·토큰·본문·파일명·파일 ID는 로그나 모델용 content에 넣지 않습니다. 이 도구는 전송 지원 확인용이며 정식 증빙 접수 기능은 아닙니다. 직접 호출과 빌더 채팅 첨부 결과는 [설정·실측 기록](../../builder/partner-setup.md)에서 구분합니다.

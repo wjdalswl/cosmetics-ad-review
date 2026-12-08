@@ -154,3 +154,10 @@ B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 
 - [Worker secret 설정](https://developers.cloudflare.com/workers/configuration/secrets/)
 - [GitHub Actions 배포 인증](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 - [R2 시작하기](https://developers.cloudflare.com/r2/get-started/)
+
+
+### 별도 HTTP 파일 업로드 시험 설정
+
+`MCP_FILE_UPLOAD_PROBE`는 파일 확장의 out-of-band 업로드 지원을 확인하는 임시 시험 플래그입니다. 기본 동작은 꺼짐이며 production에는 설정하지 않습니다. 이번 시험 동안 staging에서 이 값과 `MCP_CAPABILITY_DIAGNOSTICS`를 켜고, 기존 `MCP_FILE_EXTENSION_PROBE`는 끕니다. 종료 후 플래그를 끈 커밋을 실제 staging에 다시 배포하고 빌더 리소스·테스트 Agent를 echo로 복원합니다.
+
+별도 자격 증명이나 버킷은 추가하지 않습니다. 같은 Worker의 보호된 PUT 경로에 지정 합성 파일만 보내며, R2의 `mcp-upload-probe/` 아래에는 원본 대신 짧은 수신 확인 기록만 남깁니다. 기존 시간별 정리 작업이 만료 기록도 삭제합니다. [프로토콜·토큰·결과 규약](../src/mcp/README.md#별도-http-업로드-시험)을 참고하세요.

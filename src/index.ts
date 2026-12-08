@@ -1,4 +1,5 @@
 import { handleMcpRequest } from './mcp/server';
+import { deleteExpiredUploadProbeReceipts, handleUploadProbe, UPLOAD_PROBE_PATH } from './mcp/upload-probe';
 import {
   deleteExpiredEvidence, EvidenceStorageError, readEvidenceFile, requireUuid, retentionDays, secretMatches, uploadEvidenceFiles,
 } from './shared/storage/evidence';
@@ -9,6 +10,7 @@ export interface Env {
   MCP_API_KEY?: string;
   MCP_CAPABILITY_DIAGNOSTICS?: string;
   MCP_FILE_EXTENSION_PROBE?: string;
+  MCP_FILE_UPLOAD_PROBE?: string;
   EVIDENCE_RETENTION_DAYS?: string;
 }
 
@@ -69,6 +71,7 @@ export default {
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     try {
       const result = await deleteExpiredEvidence(env.EVIDENCE_BUCKET, new Date(controller.scheduledTime));
+      await deleteExpiredUploadProbeReceipts(env.EVIDENCE_BUCKET, new Date(controller.scheduledTime));
       if (result.skipped > 0) console.warn('EVIDENCE_CLEANUP_SKIPPED', result.skipped);
     } catch {
       // Keep source text, IDs, tokens and raw storage errors out of logs.
@@ -80,7 +83,14 @@ export default {
     try {
       const path = new URL(request.url).pathname;
       if (path === '/mcp') return await handleMcpRequest(request, env.MCP_API_KEY,
-        env.MCP_CAPABILITY_DIAGNOSTICS === 'true', env.MCP_FILE_EXTENSION_PROBE === 'true');
+        env.MCP_CAPABILITY_DIAGNOSTICS === 'true', env.MCP_FILE_EXTENSION_PROBE === 'true',
+        env.MCP_FILE_UPLOAD_PROBE === 'true' ? env.EVIDENCE_BUCKET : undefined);
+      if (path === UPLOAD_PROBE_PATH && env.MCP_FILE_UPLOAD_PROBE === 'true') {
+        if (!env.MCP_API_KEY || env.MCP_API_KEY.length < 32 || env.MCP_API_KEY.length > 512 || /\s/.test(env.MCP_API_KEY)) {
+          return json({ error: { code: 'INVALID_CONFIGURATION' } }, 503);
+        }
+        return await handleUploadProbe(request, { apiKey: env.MCP_API_KEY, bucket: env.EVIDENCE_BUCKET, origin: new URL(request.url).origin });
+      }
       if (path === '/api/evidence') {
         if (request.method !== 'POST') return json({ error: { code: 'METHOD_NOT_ALLOWED', message: 'POST 요청을 사용해 주세요.' } }, 405, { Allow: 'POST' });
         if (!env.UPLOAD_API_KEY || env.UPLOAD_API_KEY.length < 32) {
