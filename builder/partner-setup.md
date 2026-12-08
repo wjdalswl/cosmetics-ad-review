@@ -176,9 +176,9 @@ no real efficacy evidence.
 
 2026-12-09 사용자는 **별도 페이지로 이동하는 업로드 화면은 제외하되, 같은 빌더 채팅 안에서 파일을 선택해 우리 서버로 보내는 UI는 허용**했습니다. 원본 PDF 보존과 타사 API 연동 요구는 유지하며 추출 텍스트 대안은 계속 보류합니다.
 
-현재 [MCP Apps](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) 진단 도구를 구현하고 시험을 준비하고 있습니다. **빌더의 UI 렌더링·상호작용과 원본 파일 전송은 아직 확인되지 않았습니다.**
+[MCP Apps](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx) 진단 도구를 구현하고 실제 Playground에서 시험했습니다. **도구 호출은 성공했으나 UI 리소스 조회·채팅 내부 선택창 표시는 관찰되지 않았고, 원본 파일 전송은 미완료입니다.** [실측 결과](#채팅-내부-mcp-apps-선택창-실측)를 참고합니다.
 
-1. UI 리소스를 제공한 뒤 빌더의 `resources/read` 요청과 채팅 안 화면·버튼 동작을 확인합니다. HTML 문자열 출력이나 도구 호출 성공만으로 UI 지원을 판단하지 않습니다.
+1. 현재 Playground에서는 Apps 도구 호출 후에도 선택창이 표시되지 않았습니다. 다른 클라이언트나 플랫폼의 지원 변경을 확인할 때는 `resources/read`와 실제 화면·선택 동작을 다시 검증해야 합니다. HTML 문자열 출력이나 도구 호출 성공만으로 UI 지원을 판단하지 않습니다.
 2. UI 지원을 확인하면 원본 PDF를 Worker로 전송해 크기·SHA-256 및 R2 저장·조회까지 검증합니다. 서버 인증 키와 신청 접근 토큰은 모델용 결과·프롬프트·로그에 노출하지 않습니다.
 3. 배포 API와 Session Workspace 경로도 후보로 유지합니다. 운영자 검수 승인·비공개 배포 후 원본 복사·해시와 외부 전송 방식·권한을 확인해야 합니다.
 
@@ -220,3 +220,22 @@ Trial에는 원본 파일 7일 보관이 안내돼 있습니다. 이는 플랫�
 대조의 ID는 플랫폼 첨부 ID가 아닌 시험용 식별자입니다. 빌더가 서버의 확장 광고와 파일 도구를 읽은 뒤에도 요청별 지원 선언은 없었습니다. 이 실행은 업로드 협의 단계에서 종료됐고 빌더가 원본을 PUT한 성공 기록은 없습니다. 직접 호출의 성공은 서버 수신 검증만 의미하며, 빌더 → 원본 R2 저장 → B 연동 완료가 아닙니다. 플랫폼 전체나 승인 후 배포 API의 동작까지 불가능하다고 확대하지 않습니다.
 
 제품 테스트 147개·메타데이터 테스트 14개·로컬/staging/production dry-run 빌드가 통과했습니다. 인증·만료·토큰 위조·인자 변경·재시도·기존 echo·정리 연결을 별도 리뷰했습니다. 시험 Agent는 원래 echo 지시문·도구로 복원하고 저장·재조회했으며 Playground의 합성 첨부도 해제했습니다. 세 플래그를 `false`로 되돌린 커밋 `9b6320e`의 [종료 배포 #48090707127](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48090707127)가 성공했습니다. 원격 discovery의 파일 확장 제거·시험 도구 제거·echo 동작을 확인했습니다. 빌더 리소스도 echo 1개로 다시 읽고 복원 Agent의 실행에서 `Actions 재배포 확인 / echo-CD-48047519831` 원문 출력을 확인했습니다(에이전트 4.7초, MCP 422ms). 로그 관찰과 임시 탭을 종료했습니다. 최종 파트너 Agent 구성은 변경하지 않았습니다.
+
+
+## 채팅 내부 MCP Apps 선택창 실측
+
+2026-12-09 커밋 `82e5163`을 [시험 배포 #48094389039](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48094389039)로 staging에 배포했습니다. 별도 페이지로 이동하지 않고 채팅 내부 파일 선택창을 표시할 수 있는지 확인하는 시험입니다. `probe_inline_file_ui`의 표준 UI 메타데이터와 `ui://cosmetics-probe/file-picker.html` 리소스를 실제로 제공했습니다. 리소스는 PDF 이름·크기만 로컬 표시하며 파일 읽기·전송·저장 기능은 없습니다.
+
+| 확인 | 결과 |
+| --- | --- |
+| 로컬 구현 | 제품 156개·메타데이터 14개·3개 환경 dry-run 빌드 통과. 독립 리뷰에서 실제 HTML script 파싱·handshake·파일명/크기 로컬 표시 및 비전송 확인 |
+| 원격 직접 대조 | 도구 메타데이터·리소스 목록·읽기·호출 모두 HTTP 200. `text/html;profile=mcp-app`, 4,061 bytes HTML과 파일 선택 input 확인 |
+| 빌더 준비 | 기존 인증을 유지해 MCP 리소스를 다시 저장하고, 시험 Agent의 연결을 다시 선택해 `probe_inline_file_ui`만 지정 |
+| Playground 00:32:55 KST·13.6초 | `tools/call` HTTP 200, `mcp_apps_ui_probe`의 `tool_called` 관찰. `resource_read`는 관찰되지 않음 |
+| 실제 화면 | 텍스트 응답만 표시. 선택창 없음, 화면 DOM iframe 0개. `ui_declared`·`ui_html_declared` 모두 false |
+
+직접 대조는 빌더 관찰 로그를 시작하기 전에 실행했으므로 직접 `resources/read` 성공과 빌더 요청을 혼동하지 않았습니다. 호출 모델은 `claude-haiku-5-5`였으며 합성 PDF조차 선택·전송하지 않았습니다. **이 시험 구성의 빌더 Playground는 UI 메타데이터를 가진 도구를 호출했으나 UI 리소스를 표시하지 않았습니다.** 모든 클라이언트·승인 후 배포 API까지 미지원이라고 단정하지 않습니다.
+
+같은 채팅 안에 첨부창을 넣으려면 채팅 클라이언트의 화면 확장 지원이 필요합니다. 현재 확인한 ChatInput·ChatOutput 설정에는 사용자 지정 업로드 URL이나 HTML/iframe 렌더러가 없습니다. 서버가 파일을 받을 수 있다는 사실만으로 빌더 채팅에 첨부창을 추가할 수 있는 것은 아닙니다. 임의 HTML 실행·CSP 우회는 시도하지 않았습니다.
+
+시험 플래그를 모두 false로 되돌렸으며, staging 종료 배포와 기존 echo 리소스·시험 Agent 복원을 진행합니다. 최종 파트너 구성은 변경하지 않았습니다.
