@@ -22,6 +22,7 @@ export interface ProductInfo {
 
 export interface RegulationSearchRequest {
   request_id: string;
+  claim_id: string;
   claim_text: string;
   product: ProductInfo;
 }
@@ -100,6 +101,7 @@ function product(value: unknown): ProductInfo {
 function commonRequest(input: Record<string, unknown>): RegulationSearchRequest {
   return {
     request_id: uuid(input.request_id, 'request_id'),
+    claim_id: uuid(input.claim_id, 'claim_id'),
     claim_text: nonemptyText(input.claim_text, 'claim_text'),
     product: product(input.product),
   };
@@ -108,14 +110,14 @@ function commonRequest(input: Record<string, unknown>): RegulationSearchRequest 
 /** Validate the wire request and return normalized values without mutating the input. */
 export function validateRegulationSearchRequest(value: unknown): RegulationSearchRequest {
   const input = object(value, 'request');
-  allowedFields(input, ['request_id', 'claim_text', 'product'], 'request');
+  allowedFields(input, ['request_id', 'claim_id', 'claim_text', 'product'], 'request');
   return commonRequest(input);
 }
 
 /** File IDs are references, never credentials; actual file access checks belong to storage. */
 export function validateEvidenceVerificationRequest(value: unknown): EvidenceVerificationRequest {
   const input = object(value, 'request');
-  allowedFields(input, ['request_id', 'claim_text', 'product', 'evidence_file_ids'], 'request');
+  allowedFields(input, ['request_id', 'claim_id', 'claim_text', 'product', 'evidence_file_ids'], 'request');
   if (!Array.isArray(input.evidence_file_ids)
       || input.evidence_file_ids.length < 1 || input.evidence_file_ids.length > 4) {
     throw new ContractValidationError('evidence_file_ids', '파일 ID를 1~4개 전달해야 합니다.');

@@ -26,6 +26,8 @@ A가 PDF를 저장하고 파일 ID를 발급하면 B가 해당 신청의 PDF를 
 
 이 업로드 묶음의 `request_id`를 신청 접수 ID로 사용합니다. 같은 신청의 규정 검색·증빙 검증·재검사에 이 ID를 재사용합니다. 별도 접수 저장 기능을 추가할 때도 이 ID에 신청 내용을 연결해야 합니다. 추가 업로드·파일 교체 API는 아직 없으며 새 업로드는 새 신청 ID를 만듭니다.
 
+같은 업로드 묶음의 PDF 1~4개는 하나의 `access_token`을 공유합니다. 광고 주장별 `claim_id`는 A가 주장 추출 시 별도로 발급해 [검토 요청](api-contract.md)에 넣으며 파일 업로드에서 발급하지 않습니다.
+
 현재 제한은 파일당 10 MiB, 전체 HTTP 요청 42 MiB입니다. 파일 수·빈 파일·지원 형식·PDF 헤더를 검사합니다. PDF 헤더 확인은 파일 파싱 성공·내용 진위·시험 유효성을 보증하지 않습니다. 손상 여부와 추출 실패는 B가 실제 PDF를 처리할 때 확인합니다.
 
 ## 저장 위치와 완료 시점
@@ -44,9 +46,11 @@ manifest도 R2에 있으므로 별도 DB나 Worker 메모리만의 매핑에 의
 
 ## B가 읽는 방법
 
-HTTP에서는 `GET /api/evidence/{request_id}/{file_id}`에 **그 신청의** `Authorization: Bearer <access_token>`을 전달하면 PDF 바이트를 받습니다. 업로드용 공용 키는 이 조회 토큰을 대신하지 않습니다. UUID를 안다는 사실만으로 파일에 접근할 수 없습니다.
+별도 서비스에서 PDF를 읽을 때는 `GET /api/evidence/{request_id}/{file_id}`에 **그 신청의** `Authorization: Bearer <access_token>`을 전달하면 PDF 바이트를 받습니다. 공통 Worker의 `env.EVIDENCE_BUCKET`을 별도 서비스에서 직접 사용하는 방식이 아닙니다. 업로드용 공용 키는 이 조회 토큰을 대신하지 않습니다. UUID를 안다는 사실만으로 파일에 접근할 수 없습니다.
 
-같은 Worker 안에서는 [공통 함수](../src/shared/storage/evidence.ts)를 호출합니다. 아래 코드는 `src/evidence/` 내부를 기준으로 한 예시이며, `invocationContext`는 A가 서버 내부에서 보관·전달하는 실행 문맥입니다.
+A → B 증빙 검증 HTTP 요청에서는 같은 토큰을 `X-Evidence-Access-Token` 헤더로 전달하는 [규약](api-contract.md#증빙-검증-http-헤더)을 사용합니다. B는 이를 파일 조회에 사용하되 B 서비스 자체 인증과 구분합니다. B API의 호출·헤더 수신 연결은 후속 구현이며, 이미 구현된 위 PDF 다운로드의 `Authorization` 헤더는 그대로 유지합니다.
+
+같은 Worker 안에서는 [공통 함수](../src/shared/storage/evidence.ts)를 호출합니다. 아래 코드는 `src/evidence/` 내부를 기준으로 한 연결 예시입니다. `bucket`은 `env.EVIDENCE_BUCKET`이며, `invocationContext`는 A가 보관한 토큰 또는 B가 수신한 헤더 값을 전달하는 서버 내부 실행 문맥입니다.
 
 ```ts
 import { validateEvidenceVerificationRequest } from '../shared/contracts/types';
@@ -60,7 +64,7 @@ const context = {
 
 for (const fileId of request.evidence_file_ids) {
   const pdfBytes = await readEvidenceFile(bucket, fileId, context);
-  // B의 PDF 추출기에 pdfBytes와 동일한 request_id/file_id를 전달한다.
+  // B의 PDF 추출기에 pdfBytes와 request_id/file_id를 전달하고 claim_id를 보존한다.
 }
 ```
 
