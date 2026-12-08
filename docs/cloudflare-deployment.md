@@ -163,3 +163,10 @@ B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 
 별도 자격 증명이나 버킷은 추가하지 않습니다. 같은 Worker의 보호된 PUT 경로에 지정 합성 파일만 보내며, R2의 `mcp-upload-probe/` 아래에는 원본 대신 짧은 수신 확인 기록만 남깁니다. 기존 시간별 정리 작업이 만료 기록도 삭제합니다. [프로토콜·토큰·결과 규약](../src/mcp/README.md#별도-http-업로드-시험)을 참고하세요.
 
 종료 배포 [#48090707127](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48090707127)(`9b6320e`)에서 세 플래그가 모두 꺼진 staging과 echo 복원을 확인했습니다. [직접 호출과 빌더 호출을 구분한 실측 결과](../builder/partner-setup.md#별도-http-업로드-확장-실측)를 참고하세요.
+
+
+## 채팅 내부 MCP Apps 화면 시험
+
+`MCP_APPS_UI_PROBE`는 빌더가 채팅 내부 HTML 리소스를 표시하는지 확인하는 임시 플래그입니다. 기본값은 꺼짐이며 production에는 설정하지 않습니다. staging 시험 중에는 이 값과 `MCP_CAPABILITY_DIAGNOSTICS`만 켜고 파일 전송 시험 두 플래그는 끕니다. 별도 업로드 화면이 아닌 채팅 안의 파일 선택 UI를 시험하며, 파일 업로드는 구현하지 않습니다.
+
+`mcp_apps_ui_probe`의 고정 단계(`tool_called`, `resource_read`)만 관찰합니다. 직접 원격 리소스 조회와 빌더의 조회를 시간대로 구분하고, 실제 채팅에 화면이 나타나는지 확인합니다. 종료 후 모든 시험 플래그를 끈 커밋을 staging에 다시 배포하고 빌더의 리소스·테스트 Agent를 echo로 복원합니다.

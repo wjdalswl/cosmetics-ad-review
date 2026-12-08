@@ -11,6 +11,7 @@ export interface Env {
   MCP_CAPABILITY_DIAGNOSTICS?: string;
   MCP_FILE_EXTENSION_PROBE?: string;
   MCP_FILE_UPLOAD_PROBE?: string;
+  MCP_APPS_UI_PROBE?: string;
   EVIDENCE_RETENTION_DAYS?: string;
 }
 
@@ -84,8 +85,8 @@ export default {
       const path = new URL(request.url).pathname;
       if (path === '/mcp') return await handleMcpRequest(request, env.MCP_API_KEY,
         env.MCP_CAPABILITY_DIAGNOSTICS === 'true', env.MCP_FILE_EXTENSION_PROBE === 'true',
-        env.MCP_FILE_UPLOAD_PROBE === 'true' ? env.EVIDENCE_BUCKET : undefined);
-      if (path === UPLOAD_PROBE_PATH && env.MCP_FILE_UPLOAD_PROBE === 'true') {
+        env.MCP_FILE_UPLOAD_PROBE === 'true' ? env.EVIDENCE_BUCKET : undefined, env.MCP_APPS_UI_PROBE === 'true');
+      if (path === UPLOAD_PROBE_PATH && env.MCP_FILE_UPLOAD_PROBE === 'true' && env.MCP_APPS_UI_PROBE !== 'true') {
         if (!env.MCP_API_KEY || env.MCP_API_KEY.length < 32 || env.MCP_API_KEY.length > 512 || /\s/.test(env.MCP_API_KEY)) {
           return json({ error: { code: 'INVALID_CONFIGURATION' } }, 503);
         }

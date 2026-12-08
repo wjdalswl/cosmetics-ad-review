@@ -110,3 +110,12 @@ Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo`
 결과와 `mcp_file_upload_probe` 로그는 고정 결과 코드·바이트 수만 포함합니다. URL·토큰·본문·파일명·파일 ID는 로그나 모델용 content에 넣지 않습니다. 이 도구는 전송 지원 확인용이며 정식 증빙 접수 기능은 아닙니다. 직접 호출과 빌더 채팅 첨부 결과는 [설정·실측 기록](../../builder/partner-setup.md)에서 구분합니다.
 
 2026-12-09 직접 호출은 별도 PUT 후 원본 1,997 bytes 일치까지 통과했지만 빌더 대조 호출은 업로드 지원 선언 없이 -32021로 종료됐습니다. 종료 배포 `9b6320e`에서 시험 플래그를 모두 끄고 원격·빌더 echo 복원을 확인했습니다. 원본 PDF 전달은 미완료입니다.
+
+
+## 채팅 내부 파일 선택 UI 시험
+
+`MCP_APPS_UI_PROBE="true"`이면 `probe_inline_file_ui` 도구가 `ui://cosmetics-probe/file-picker.html` 리소스를 제안합니다. MIME은 `text/html;profile=mcp-app`이며 legacy·modern 프로토콜 모두 제공합니다. 여러 시험 플래그를 켜도 Apps → 별도 HTTP 업로드 → inline 파일 순으로 하나의 시험만 선택합니다. 기본·production에서는 꺼져 있습니다.
+
+이 리소스는 파일 선택창과 선택한 파일의 이름·크기만 표시합니다. 파일 내용 읽기·업로드·저장·외부 연결은 하지 않으며, CSP의 허용 도메인은 모두 비어 있습니다. 기존 인증·Origin·요청 크기 제한을 유지합니다. `mcp_apps_ui_probe` 로그는 `tool_called` 또는 `resource_read` 단계만 기록합니다.
+
+도구가 호출됐다는 사실과 빌더가 화면을 표시했다는 사실을 구분합니다. 실제 확인 순서는 도구 메타데이터 → 빌더의 리소스 조회 → 채팅 내부 화면 표시 → 합성 PDF 선택 후 이름·크기 표시입니다. 원격 직접 `resources/read`는 서버 제공 기능만 검증하며 빌더의 UI 지원이나 원본 전달 성공을 증명하지 않습니다. 현재 창은 업로드 기능이 없으므로 원본 전달 완료로 처리하지 않습니다.

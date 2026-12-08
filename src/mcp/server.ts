@@ -4,6 +4,7 @@ import { secretMatches } from '../shared/storage/evidence';
 import { MAX_MCP_REQUEST_BYTES, observeMcpRequest } from './diagnostics';
 import { FILE_PROBE_MAX_BYTES, registerFileProbe } from './file-probe';
 import { createUploadProbe } from './upload-probe';
+import { registerAppsProbe } from './apps-probe';
 
 const MAX_TEXT_LENGTH = 2_000;
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -36,6 +37,13 @@ const fileProbeHandler = createMcpHandler((context) => createServer(context.era 
   legacy: 'stateless', maxRequestBodySize: MAX_MCP_REQUEST_BYTES,
 });
 
+// MCP Apps is backwards compatible with legacy MCP; no 2026-only gate is needed.
+const appsProbeHandler = createMcpHandler(() => {
+  const server = createServer();
+  registerAppsProbe(server);
+  return server;
+}, { legacy: 'stateless', maxRequestBodySize: MAX_MCP_REQUEST_BYTES });
+
 function rejected(status: number, message: string): Response {
   return Response.json({ jsonrpc: '2.0', id: null, error: { code: -32000, message } }, {
     status,
@@ -43,7 +51,7 @@ function rejected(status: number, message: string): Response {
   });
 }
 
-export async function handleMcpRequest(request: Request, apiKey?: string, diagnostics = false, fileProbe = false, uploadProbeBucket?: R2Bucket): Promise<Response> {
+export async function handleMcpRequest(request: Request, apiKey?: string, diagnostics = false, fileProbe = false, uploadProbeBucket?: R2Bucket, appsProbe = false): Promise<Response> {
   // Server-to-server clients need no Origin. Browser origins must match this endpoint exactly.
   const origin = request.headers.get('Origin');
   if (origin !== null && origin !== new URL(request.url).origin) {
@@ -57,7 +65,8 @@ export async function handleMcpRequest(request: Request, apiKey?: string, diagno
     return rejected(401, 'MCP 인증 정보를 확인해 주세요.');
   }
   const observation = diagnostics ? await observeMcpRequest(request) : undefined;
-  const selected = uploadProbeBucket ? createMcpHandler(async (context) => {
+  // Keep diagnostic profiles separate: Apps > OOB upload > inline file > echo.
+  const selected = appsProbe ? appsProbeHandler : uploadProbeBucket ? createMcpHandler(async (context) => {
     if (context.era !== 'modern') return createServer();
     const probe = await createUploadProbe({ apiKey, bucket: uploadProbeBucket, origin: new URL(request.url).origin });
     const server = createServer(false, probe.serverOptions);
@@ -66,7 +75,7 @@ export async function handleMcpRequest(request: Request, apiKey?: string, diagno
   }, { legacy: 'stateless', maxRequestBodySize: MAX_MCP_REQUEST_BYTES }) : fileProbe ? fileProbeHandler : handler;
   let response: Response;
   try { response = await selected.fetch(request); }
-  finally { if (uploadProbeBucket) await selected.close(); }
+  finally { if (uploadProbeBucket && !appsProbe) await selected.close(); }
   if (observation) console.info('mcp_client_capability_probe', JSON.stringify({ ...observation, http_status: response.status }));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(PRIVATE_HEADERS)) headers.set(name, value);
