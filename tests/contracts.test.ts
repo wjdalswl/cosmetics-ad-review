@@ -15,6 +15,7 @@ function searchRequest() {
   return {
     request_id: requestId,
     claim_id: claimId,
+    evidence_file_ids: [fileId],
     claim_text: '120시간 보습',
     product: { name: '합성 예시 크림', type: 'skin_care', functional_types: ['non_functional'] },
   };
@@ -127,10 +128,8 @@ describe('A → B 공통 요청 계약', () => {
     })).toThrow('request_id');
   });
 
-  it('이전 계약 필드와 검색 요청에 잘못 추가한 증빙 필드를 조용히 무시하지 않는다', () => {
+  it('이전 계약 필드를 조용히 무시하지 않는다', () => {
     expect(() => validateRegulationSearchRequest({ ...searchRequest(), document_ids: [] }))
-      .toThrow(ContractValidationError);
-    expect(() => validateRegulationSearchRequest({ ...searchRequest(), evidence_file_ids: [fileId] }))
       .toThrow(ContractValidationError);
     const input = searchRequest();
     expect(() => validateRegulationSearchRequest({
@@ -159,6 +158,8 @@ describe('증빙 검증 파일 ID 계약', () => {
     ['f73e832d-6e71-4a92-7c9e-1f97d59b83a0'],
     Array.from({ length: 5 }, (_, i) => `f73e832d-6e71-4a92-8c9e-1f97d59b83a${i}`),
   ].map(fileIds => ({ fileIds })))('누락·중복·잘못된 UUID·5개 초과 파일을 거부한다 ($fileIds)', ({ fileIds }) => {
+    expect(() => validateRegulationSearchRequest({ ...searchRequest(), evidence_file_ids: fileIds }))
+      .toThrow(ContractValidationError);
     expect(() => validateEvidenceVerificationRequest({ ...searchRequest(), evidence_file_ids: fileIds }))
       .toThrow(ContractValidationError);
   });
