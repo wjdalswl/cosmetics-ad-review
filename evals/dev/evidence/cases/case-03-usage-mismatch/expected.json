@@ -1,0 +1,192 @@
+{
+  "case_id": "case-03-usage-mismatch",
+  "data_version": "dev-0.1",
+  "synthetic": true,
+  "description": "1회 사용 주장인데 시험은 1일 2회, 5일간 반복 도포했다.",
+  "changed_condition": "도포: 1회 → 1일 2회(아침·저녁) 5일간",
+  "request": {
+    "schema_version": "0.1",
+    "request_id": "dev-case-03",
+    "claim_id": "claim-001",
+    "claim_text": "1회 사용으로 120시간 보습 지속",
+    "product": {
+      "name": "담결 세라 장벽 크림",
+      "functional_status": "general",
+      "functional_types": []
+    },
+    "required_evidence_types": [
+      "study_report"
+    ],
+    "checks": [
+      "product_identity",
+      "usage_conditions",
+      "measurement_time",
+      "endpoint"
+    ],
+    "document_ids": [
+      "doc-case-03"
+    ]
+  },
+  "documents": [
+    {
+      "document_id": "doc-case-03",
+      "file": "report.pdf",
+      "pages": 7,
+      "image_pages": []
+    }
+  ],
+  "expected_extraction": {
+    "product_name": {
+      "value": "담결 세라 장벽 크림",
+      "document_id": "doc-case-03",
+      "page": 1,
+      "quote": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+    },
+    "formula_number": {
+      "value": "F-2026-0417-R3",
+      "document_id": "doc-case-03",
+      "page": 1,
+      "quote": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+    },
+    "lot": {
+      "value": "P260812",
+      "document_id": "doc-case-03",
+      "page": 1,
+      "quote": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+    },
+    "issuer": {
+      "value": "다온피부임상센터 원장",
+      "document_id": "doc-case-03",
+      "page": 1,
+      "quote": "다온피부임상센터 원장"
+    },
+    "subjects_analyzed": {
+      "value": 30,
+      "document_id": "doc-case-03",
+      "page": 2,
+      "quote": "건성 피부 성인 여성 30명"
+    },
+    "application": {
+      "value": "1일 2회, 5일간 반복 도포",
+      "document_id": "doc-case-03",
+      "page": 3,
+      "quote": "5일간 1일 2회(아침·저녁) 시험 부위에 도포하였다"
+    },
+    "measurement_site": {
+      "value": "전완 내측",
+      "document_id": "doc-case-03",
+      "page": 3,
+      "quote": "좌·우 전완 내측(땀이 적고 외부 영향을 덜 받는 부위)"
+    },
+    "instrument": {
+      "value": "Corneometer CM 825",
+      "document_id": "doc-case-03",
+      "page": 4,
+      "quote": "Corneometer® CM 825 (Courage + Khazaka electronic GmbH)"
+    },
+    "last_timepoint": {
+      "value": "120시간 후",
+      "document_id": "doc-case-03",
+      "page": 4,
+      "quote": "120시간 후 (총 7회)"
+    },
+    "value_at_last_timepoint": {
+      "value": "36.2 ± 3.8 A.U.",
+      "document_id": "doc-case-03",
+      "page": 4,
+      "quote": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+    },
+    "change_at_last_timepoint": {
+      "value": "+13.0%",
+      "document_id": "doc-case-03",
+      "page": 4,
+      "quote": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+    },
+    "p_at_last_timepoint": {
+      "value": "<0.001",
+      "document_id": "doc-case-03",
+      "page": 4,
+      "quote": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+    }
+  },
+  "expected_comparisons": [
+    {
+      "field": "product_identity",
+      "claim_value": "담결 세라 장벽 크림",
+      "evidence_value": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "doc-case-03",
+          "page": 1,
+          "quote": "담결 세라 장벽 크림 (처방 번호 F-2026-0417-R3, Lot P260812)"
+        }
+      ],
+      "reason": "시험 제품명이 광고 제품과 같다."
+    },
+    {
+      "field": "usage_conditions",
+      "claim_value": "1회 사용",
+      "evidence_value": "1일 2회, 5일간 반복 도포",
+      "status": "mismatch",
+      "citations": [
+        {
+          "document_id": "doc-case-03",
+          "page": 3,
+          "quote": "5일간 1일 2회(아침·저녁) 시험 부위에 도포하였다"
+        }
+      ],
+      "reason": "광고는 1회 사용을 주장하지만 시험은 1일 2회, 5일간 반복 도포 조건이다."
+    },
+    {
+      "field": "measurement_time",
+      "claim_value": "120시간",
+      "evidence_value": "120시간",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "doc-case-03",
+          "page": 4,
+          "quote": "120시간 후 (총 7회)"
+        },
+        {
+          "document_id": "doc-case-03",
+          "page": 4,
+          "quote": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+        }
+      ],
+      "reason": "120시간 후 측정값이 보고서에 있다."
+    },
+    {
+      "field": "endpoint",
+      "claim_value": "보습 지속 (피부 수분량의 유의한 증가)",
+      "evidence_value": "피부 수분량 36.2 ± 3.8 A.U. (120시간 후), 도포 전 대비 +13.0%, p<0.001",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "doc-case-03",
+          "page": 4,
+          "quote": "120시간 후 36.2 ± 3.8 +13.0% <0.001"
+        },
+        {
+          "document_id": "doc-case-03",
+          "page": 5,
+          "quote": "120시간 후에도 도포 전보다 13.0% 높았다(p<0.001)"
+        }
+      ],
+      "reason": "측정 지표가 피부 수분량(Corneometer)이고, 측정한 마지막 시점(120시간 후)에서 도포 전보다 유의하게 높다."
+    }
+  ],
+  "expected_status": {
+    "value": null,
+    "proposal": "mismatch",
+    "note": "항목별 결과를 종합하는 규칙이 A와 합의되지 않아 확정하지 않음. proposal은 제안값"
+  },
+  "missing_information": [
+    "1회 사용 조건으로 수행한 시험 결과"
+  ],
+  "review": {
+    "cross_checked_by": null,
+    "note": "A 교차 검토 전"
+  }
+}

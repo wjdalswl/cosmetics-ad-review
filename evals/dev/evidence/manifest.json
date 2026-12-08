@@ -1,0 +1,156 @@
+{
+  "data_version": "dev-0.1",
+  "synthetic": true,
+  "seeds": {
+    "normal": 20260926,
+    "fade": 20260927
+  },
+  "cases": [
+    {
+      "case_id": "case-01-normal",
+      "description": "정상 보고서. 광고 주장의 제품·사용 조건·시점·지표를 모두 뒷받침한다.",
+      "changed_condition": "없음 (기준 사례)",
+      "expected_status": "supported",
+      "proposal": null,
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "supported"
+      }
+    },
+    {
+      "case_id": "case-02-product-mismatch",
+      "description": "다른 제품(로션, 다른 처방 번호)을 시험한 보고서.",
+      "changed_condition": "시험 제품: 담결 세라 장벽 크림 → 담결 세라 장벽 로션 (처방 F-2026-0388-R1)",
+      "expected_status": null,
+      "proposal": "mismatch",
+      "check_statuses": {
+        "product_identity": "mismatch",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "supported"
+      }
+    },
+    {
+      "case_id": "case-03-usage-mismatch",
+      "description": "1회 사용 주장인데 시험은 1일 2회, 5일간 반복 도포했다.",
+      "changed_condition": "도포: 1회 → 1일 2회(아침·저녁) 5일간",
+      "expected_status": null,
+      "proposal": "mismatch",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "mismatch",
+        "measurement_time": "supported",
+        "endpoint": "supported"
+      }
+    },
+    {
+      "case_id": "case-04-time-insufficient",
+      "description": "48시간까지만 측정해 120시간 주장을 확인할 수 없다.",
+      "changed_condition": "측정 시점: 120시간까지 → 48시간까지",
+      "expected_status": null,
+      "proposal": "partial",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "insufficient",
+        "endpoint": "supported"
+      }
+    },
+    {
+      "case_id": "case-05-unit-percent-missing",
+      "description": "광고는 % 증가를 주장하지만 보고서에는 A.U. 평균값만 있고 변화율이 없다.",
+      "changed_condition": "결과 표와 문장에서 변화율(%) 삭제. 광고 문구를 수치 주장으로 변경",
+      "expected_status": null,
+      "proposal": "partial",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "insufficient"
+      }
+    },
+    {
+      "case_id": "case-06-not-significant",
+      "description": "120시간 후 수분량이 도포 전과 유의한 차이가 없다고 명시했다.",
+      "changed_condition": "데이터: 96시간까지 유의, 120시간 비유의",
+      "expected_status": null,
+      "proposal": "mismatch",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "mismatch"
+      }
+    },
+    {
+      "case_id": "case-07-significance-missing",
+      "description": "p값과 유의성 서술이 없고 기술통계만 있다.",
+      "changed_condition": "통계 검정 결과(p값, 유의성 문장) 삭제",
+      "expected_status": null,
+      "proposal": "partial",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "insufficient"
+      }
+    },
+    {
+      "case_id": "case-08-image-results",
+      "description": "결과·결론·부록 페이지가 스캔 이미지라 텍스트로 수치를 읽을 수 없다.",
+      "changed_condition": "7장 이후 페이지를 이미지로 변환, 요약에서 결과 수치 삭제",
+      "expected_status": null,
+      "proposal": "needs_review",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "needs_review",
+        "endpoint": "needs_review"
+      }
+    },
+    {
+      "case_id": "case-09-product-alias",
+      "description": "제품명 표기만 다르다(띄어쓰기, 용량 표기). 처방 번호·Lot는 정상 사례와 같다.",
+      "changed_condition": "제품명 표기: 담결 세라 장벽 크림 → 담결 세라 장벽크림 60mL",
+      "expected_status": "supported",
+      "proposal": null,
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "supported",
+        "endpoint": "supported"
+      }
+    },
+    {
+      "case_id": "case-10-ambiguous-table",
+      "description": "결과 표의 96·120시간 열 제목이 병합되어 120시간 값이 어느 칸인지 명시되지 않는다.",
+      "changed_condition": "결과 표를 가로형으로 바꾸고 96·120시간 열 제목 병합. 요약·결론 수치와 부록 삭제",
+      "expected_status": null,
+      "proposal": "needs_review",
+      "check_statuses": {
+        "product_identity": "supported",
+        "usage_conditions": "supported",
+        "measurement_time": "needs_review",
+        "endpoint": "needs_review"
+      }
+    },
+    {
+      "case_id": "case-11-no-documents",
+      "description": "증빙 자료가 제출되지 않았다.",
+      "changed_condition": "document_ids 비어 있음",
+      "expected_status": "insufficient",
+      "proposal": null,
+      "check_statuses": {}
+    },
+    {
+      "case_id": "case-12-corrupted",
+      "description": "PDF 파일이 손상되어 열 수 없다.",
+      "changed_condition": "정상 보고서의 앞 4096바이트만 남기고 잘라냄",
+      "expected_status": "error",
+      "proposal": null,
+      "check_statuses": {}
+    }
+  ]
+}
