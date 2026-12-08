@@ -8,10 +8,11 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "dev:ad-ocr": "wrangler dev --config wrangler.ad-ocr.jsonc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:metadata": "node --test tests/metadata.test.cjs",
-    "build": "wrangler deploy --env \"\" --dry-run --outdir dist/local && wrangler deploy --env staging --dry-run --outdir dist/staging && wrangler deploy --env production --dry-run --outdir dist/production",
+    "build": "wrangler deploy --env \"\" --dry-run --outdir dist/local && wrangler deploy --env staging --dry-run --outdir dist/staging && wrangler deploy --env production --dry-run --outdir dist/production && wrangler deploy --config wrangler.ad-ocr.jsonc --dry-run --outdir dist/ad-ocr",
     "check": "npm run typecheck && npm test && npm run test:metadata && npm run build"
   },
   "devDependencies": {
