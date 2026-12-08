@@ -1,12 +1,65 @@
 {
-  "schema_version": "0.1",
-  "request_id": "demo-request-001",
-  "claim_id": "claim-001",
-  "status": "insufficient",
-  "reviewed_document_ids": [],
-  "comparisons": [],
-  "citations": [],
-  "missing_information": ["광고 제품과 사용 조건 및 120시간 측정 결과를 확인할 시험보고서"],
-  "limitations": ["합성 개발 예시이며 실제 검증을 수행한 결과가 아닙니다."],
+  "request_id": "550e8400-e29b-41d4-a716-446655440000",
+  "claim_id": "b58c41e2-9ea1-4c28-88af-2aebc95c8f61",
+  "status": "partial",
+  "reviewed_document_ids": [
+    "f73e832d-6e71-4a92-8c9e-1f97d59b83a0",
+    "e2b492c8-4c13-47d0-a65f-2ec8bc354a91"
+  ],
+  "comparisons": [
+    {
+      "field": "product_identity",
+      "claim_value": "○○크림",
+      "evidence_value": "두 문서 모두 ○○크림, Lot DEMO-01",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "f73e832d-6e71-4a92-8c9e-1f97d59b83a0",
+          "page": 1,
+          "quote": "제품명 ○○크림, 제조 Lot DEMO-01"
+        },
+        {
+          "document_id": "e2b492c8-4c13-47d0-a65f-2ec8bc354a91",
+          "page": 2,
+          "quote": "시험 시료: ○○크림, Lot DEMO-01"
+        }
+      ],
+      "reason": "신청 제품명과 두 문서의 제품명이 일치하며 두 문서의 Lot가 일치합니다."
+    },
+    {
+      "field": "measurement_time",
+      "claim_value": "120시간",
+      "evidence_value": "48시간까지 측정",
+      "status": "insufficient",
+      "citations": [
+        {
+          "document_id": "e2b492c8-4c13-47d0-a65f-2ec8bc354a91",
+          "page": 4,
+          "quote": "최종 측정 시점은 도포 후 48시간이었다."
+        }
+      ],
+      "reason": "제출한 보고서에서 120시간 시점의 측정 결과를 확인할 수 없습니다."
+    },
+    {
+      "field": "endpoint",
+      "claim_value": "보습",
+      "evidence_value": "48시간 시점의 피부 수분량 증가",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "e2b492c8-4c13-47d0-a65f-2ec8bc354a91",
+          "page": 4,
+          "quote": "도포 후 48시간에 피부 수분량이 도포 전보다 증가하였다."
+        }
+      ],
+      "reason": "보습 지표의 증가를 확인한 시점은 도포 후 48시간입니다."
+    }
+  ],
+  "missing_information": [
+    "도포 후 120시간의 피부 수분량 측정 결과"
+  ],
+  "limitations": [
+    "보습 지표에 대한 확인 범위는 48시간까지입니다."
+  ],
   "errors": []
 }

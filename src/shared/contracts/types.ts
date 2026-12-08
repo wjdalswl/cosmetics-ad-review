@@ -1,4 +1,3 @@
-/** Agreed A -> B request fields. B owns the response contract, which is still pending. */
 export const PRODUCT_TYPES = [
   'infant_care', 'bath', 'cleansing', 'eye_makeup', 'fragrance',
   'hair_coloring', 'color_makeup', 'hair_care', 'nail_care', 'shaving',
@@ -25,11 +24,10 @@ export interface RegulationSearchRequest {
   claim_id: string;
   claim_text: string;
   product: ProductInfo;
-}
-
-export interface EvidenceVerificationRequest extends RegulationSearchRequest {
   evidence_file_ids: string[];
 }
+
+export type EvidenceVerificationRequest = RegulationSearchRequest;
 
 export class ContractValidationError extends Error {
   constructor(public readonly field: string, reason: string) {
@@ -98,24 +96,7 @@ function product(value: unknown): ProductInfo {
   };
 }
 
-function commonRequest(input: Record<string, unknown>): RegulationSearchRequest {
-  return {
-    request_id: uuid(input.request_id, 'request_id'),
-    claim_id: uuid(input.claim_id, 'claim_id'),
-    claim_text: nonemptyText(input.claim_text, 'claim_text'),
-    product: product(input.product),
-  };
-}
-
-/** Validate the wire request and return normalized values without mutating the input. */
 export function validateRegulationSearchRequest(value: unknown): RegulationSearchRequest {
-  const input = object(value, 'request');
-  allowedFields(input, ['request_id', 'claim_id', 'claim_text', 'product'], 'request');
-  return commonRequest(input);
-}
-
-/** File IDs are references, never credentials; actual file access checks belong to storage. */
-export function validateEvidenceVerificationRequest(value: unknown): EvidenceVerificationRequest {
   const input = object(value, 'request');
   allowedFields(input, ['request_id', 'claim_id', 'claim_text', 'product', 'evidence_file_ids'], 'request');
   if (!Array.isArray(input.evidence_file_ids)
@@ -127,5 +108,13 @@ export function validateEvidenceVerificationRequest(value: unknown): EvidenceVer
   if (new Set(fileIds).size !== fileIds.length) {
     throw new ContractValidationError('evidence_file_ids', '같은 파일 ID를 중복 전달할 수 없습니다.');
   }
-  return { ...commonRequest(input), evidence_file_ids: fileIds };
+  return {
+    request_id: uuid(input.request_id, 'request_id'),
+    claim_id: uuid(input.claim_id, 'claim_id'),
+    claim_text: nonemptyText(input.claim_text, 'claim_text'),
+    product: product(input.product),
+    evidence_file_ids: fileIds,
+  };
 }
+
+export const validateEvidenceVerificationRequest = validateRegulationSearchRequest;
