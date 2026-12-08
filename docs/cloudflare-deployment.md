@@ -172,3 +172,8 @@ B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 
 `mcp_apps_ui_probe`의 고정 단계(`tool_called`, `resource_read`)만 관찰합니다. 직접 원격 리소스 조회와 빌더의 조회를 시간대로 구분하고, 실제 채팅에 화면이 나타나는지 확인합니다. 종료 후 모든 시험 플래그를 끈 커밋을 staging에 다시 배포하고 빌더의 리소스·테스트 Agent를 echo로 복원합니다.
 
 2026-12-09 `82e5163`의 [시험 배포 #48094389039](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48094389039)에서 직접 리소스 제공은 성공했지만, 빌더 Playground는 도구 호출 후 UI 리소스를 조회하거나 표시하지 않았습니다. `6e3e8a3`의 [종료 배포 #48095132428](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48095132428)로 네 플래그를 모두 껐고 원격·빌더 echo 실행 복원을 확인했습니다. 자세한 범위는 [실측 기록](../builder/partner-setup.md#채팅-내부-mcp-apps-선택창-실측)에 남겼습니다.
+
+
+## 이미지 원본 전달 시험 종료
+
+2026-12-09 `6171de9`의 [시험 배포 #48100633837](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48100633837)에서 기존 inline 파일 플래그로 PNG 전용 도구를 추가했습니다. 직접 수신은 245 bytes 원본 일치였지만 실제 빌더 채팅은 이미지를 해석하면서도 MCP에 원본·주소를 전달하지 않았습니다. `1b5deae`의 [종료 배포 #48101626362](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48101626362)로 네 플래그를 모두 껐고 원격·빌더 echo 실행과 기존 설정 복원을 확인했습니다. [실측 기록](../builder/partner-setup.md#이미지-원본-전달-실측)을 참고합니다.
