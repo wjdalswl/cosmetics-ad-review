@@ -1,0 +1,43 @@
+{
+  "case_id": "case-11-no-documents",
+  "data_version": "dev-0.1",
+  "synthetic": true,
+  "description": "증빙 자료가 제출되지 않았다.",
+  "changed_condition": "document_ids 비어 있음",
+  "request": {
+    "schema_version": "0.1",
+    "request_id": "dev-case-11",
+    "claim_id": "claim-001",
+    "claim_text": "1회 사용으로 120시간 보습 지속",
+    "product": {
+      "name": "담결 세라 장벽 크림",
+      "functional_status": "general",
+      "functional_types": []
+    },
+    "required_evidence_types": [
+      "study_report"
+    ],
+    "checks": [
+      "product_identity",
+      "usage_conditions",
+      "measurement_time",
+      "endpoint"
+    ],
+    "document_ids": []
+  },
+  "documents": [],
+  "expected_extraction": {},
+  "expected_comparisons": [],
+  "expected_status": {
+    "value": "insufficient",
+    "proposal": null,
+    "note": "src/shared/contracts/evidence-response.example.json과 같은 형태"
+  },
+  "missing_information": [
+    "광고 제품과 사용 조건 및 120시간 측정 결과를 확인할 시험보고서"
+  ],
+  "review": {
+    "cross_checked_by": null,
+    "note": "A 교차 검토 전"
+  }
+}

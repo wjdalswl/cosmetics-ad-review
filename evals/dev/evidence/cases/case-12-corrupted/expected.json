@@ -1,0 +1,56 @@
+{
+  "case_id": "case-12-corrupted",
+  "data_version": "dev-0.1",
+  "synthetic": true,
+  "description": "PDF 파일이 손상되어 열 수 없다.",
+  "changed_condition": "정상 보고서의 앞 4096바이트만 남기고 잘라냄",
+  "request": {
+    "schema_version": "0.1",
+    "request_id": "dev-case-12",
+    "claim_id": "claim-001",
+    "claim_text": "1회 사용으로 120시간 보습 지속",
+    "product": {
+      "name": "담결 세라 장벽 크림",
+      "functional_status": "general",
+      "functional_types": []
+    },
+    "required_evidence_types": [
+      "study_report"
+    ],
+    "checks": [
+      "product_identity",
+      "usage_conditions",
+      "measurement_time",
+      "endpoint"
+    ],
+    "document_ids": [
+      "doc-case-12"
+    ]
+  },
+  "documents": [
+    {
+      "document_id": "doc-case-12",
+      "file": "report.pdf",
+      "pages": null,
+      "image_pages": []
+    }
+  ],
+  "expected_extraction": {},
+  "expected_comparisons": [],
+  "expected_status": {
+    "value": "error",
+    "proposal": null,
+    "note": "파일 처리 실패는 자료 부족(insufficient)으로 바꾸지 않음"
+  },
+  "expected_errors": [
+    {
+      "document_id": "doc-case-12",
+      "kind": "file_parse_failed"
+    }
+  ],
+  "missing_information": [],
+  "review": {
+    "cross_checked_by": null,
+    "note": "A 교차 검토 전"
+  }
+}
