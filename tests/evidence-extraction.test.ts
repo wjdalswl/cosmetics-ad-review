@@ -67,7 +67,13 @@ it('retains readable R2 files alongside missing and corrupted files', async () =
       { stage: 'pdf_parse', document_id: saved.evidence_file_ids[0], code: 'PDF_PARSE_FAILED' },
     ]);
     expect(pages).toHaveLength(normalExpected.documents[0].pages);
-    expect(pages.every(p => p.document_id === saved.evidence_file_ids[1])).toBe(true);
+    expect(pages.map(p => [p.document_id, p.page, p.status])).toEqual(
+      Array.from({ length: normalExpected.documents[0].pages }, (_, index) =>
+        [saved.evidence_file_ids[1], index + 1, 'text']),
+    );
+    for (const citation of Object.values(normalExpected.expected_extraction)) {
+      expect(pages[citation.page - 1].text.replace(/\s/g, '')).toContain(citation.quote.replace(/\s/g, ''));
+    }
   } finally {
     const files = await bucket.list({ prefix: 'evidence/' + saved.request_id + '/' });
     await bucket.delete(files.objects.map(f => f.key));
