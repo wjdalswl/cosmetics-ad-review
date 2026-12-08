@@ -25,7 +25,7 @@ cp .env.example .dev.vars
 npm run dev
 ```
 
-로컬 개발은 Wrangler의 로컬 R2를 사용하며 실제 Cloudflare 저장소에 업로드하지 않습니다. `.dev.vars`는 Git에서 제외합니다. MCP는 로컬 `/mcp`에서 호출할 수 있으며, 실제 빌더 연결과 운영 배포는 아직 수행하지 않았습니다. [MCP 로컬 호출 방법](src/mcp/README.md)을 참고하세요.
+로컬 개발은 Wrangler의 로컬 R2를 사용하며 실제 Cloudflare 저장소에 업로드하지 않습니다. `.dev.vars`는 Git에서 제외합니다. MCP는 로컬 `/mcp`에서 호출할 수 있으며, 테스트 서버의 원격 MCP 호출·PDF 저장/조회는 확인했습니다. 실제 빌더 연결과 실서버 배포는 후속 작업입니다. [MCP 로컬 호출 방법](src/mcp/README.md)을 참고하세요.
 
 1. [공통 요청 계약](docs/api-contract.md), [증빙 저장·조회 안내](docs/evidence-storage.md)와 자기 담당 폴더의 README를 확인합니다.
 2. 이슈를 만들고 **실제 이슈 번호**로 브랜치를 생성합니다. 아래 `12`는 예시입니다.
@@ -46,6 +46,7 @@ git switch -c '#12/b-document-parser'
 - [이슈·PR·라벨 규칙](docs/workflow.md)
 - [공통 입출력](docs/api-contract.md)
 - [MCP 연결·테스트 도구 사용법](src/mcp/README.md)
+- [Cloudflare 환경 분리·수동 배포 절차](docs/cloudflare-deployment.md)
 - [B 작업 시작 안내](docs/b-handoff.md)
 - [리뷰 기준](docs/code-review-standards.md)
 
@@ -59,4 +60,4 @@ API 키, 실제 신청자 정보, 비공개 보고서, 업로드 파일과 생�
 npm run check
 ```
 
-CI도 같은 검사와 PR 브랜치 이름을 확인합니다. `npm test`는 로컬 Workers 런타임과 R2 바인딩에서 실행하며 원격 R2 자격 증명이 필요 없습니다. `npm run build`는 배포 없는 번들 검증입니다.
+CI도 같은 검사와 PR 브랜치 이름을 확인합니다. `main`은 개발 통합, `production`은 운영 반영 브랜치이며, 두 환경 모두 Actions에서 수동 배포하도록 구성합니다. 배포용 secret 연결 전에는 Actions 배포가 실행되지 않습니다. `npm test`는 로컬 Workers 런타임과 R2 바인딩에서 실행하며 원격 R2 자격 증명이 필요 없습니다. `npm run build`는 배포 없는 번들 검증입니다.
