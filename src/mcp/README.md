@@ -130,3 +130,5 @@ Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo`
 입력은 선택적 `file`(`x-mcp-file`, `image/png`) 또는 `image_url`입니다. 원본 데이터나 참조를 받지 못하면 빈 인자로 호출해 `not_received`를 반환합니다. 원본 파일의 base64 또는 PNG data URL이 오면 크기·PNG 서명·SHA-256을 검사해 `matched` 또는 불일치를 반환합니다. 유효한 HTTPS URL은 `reference_only`로 보고 자동으로 내려받지 않습니다. 그 외 참조는 `invalid_reference`로 구분합니다. 모델에게 파일 데이터·주소·식별자를 생성하거나 추측하게 하지 않습니다.
 
 원문·주소·메타데이터를 저장하거나 되돌려주지 않으며 `mcp_image_extension_probe`에는 고정 결과 코드와 수신 바이트 수만 남깁니다. 주소만 받았거나 모델이 그림을 설명한 경우를 원본 전송 성공으로 표시하지 않습니다.
+
+2026-12-09 실제 빌더 Playground는 PNG의 색 배치를 정확히 설명했지만, `probe_png_original` 호출 결과는 `not_received`, 0 bytes였습니다. 참조 URL도 없었습니다. 서버 직접 수신과 빌더 전달을 [실측 기록](../../builder/partner-setup.md#이미지-원본-전달-실측)에서 구분합니다. 시험 후 저장소 플래그는 모두 false로 되돌렸습니다.
