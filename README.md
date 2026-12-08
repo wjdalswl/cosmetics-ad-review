@@ -1,6 +1,6 @@
 # Cosmetics Ad Review
 
-Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로젝트입니다. 기존 구현을 옮기지 않고 새로 시작합니다. 현재는 협업 구조와 공통 입출력 초안을 준비한 단계이며, 광고 검사·OCR·검색·증빙 검증 기능은 각 담당자가 구현합니다.
+Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로젝트입니다. Cloudflare Workers·TypeScript를 사용하며 기존 개인 테스트 코드를 이식하지 않고 새로 개발합니다. 현재는 증빙 PDF 업로드·R2 저장·신청별 파일 조회와 보관 만료 후 자동 삭제를 구현했습니다. 광고 검사·OCR·검색·증빙 대조와 MCP·빌더 연결은 각 담당자가 이어서 구현합니다.
 
 ## 담당
 
@@ -14,12 +14,20 @@ Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로�
 
 ## 바로 시작하기
 
+Node.js 22.12 이상(22 LTS)에서 실행합니다.
+
 ```bash
 git clone https://github.com/wjdalswl/cosmetics-ad-review.git
 cd cosmetics-ad-review
+npm ci
+cp .env.example .dev.vars
+# .dev.vars의 UPLOAD_API_KEY를 32자 이상의 임의 비밀 값으로 설정
+npm run dev
 ```
 
-1. [공통 계약 초안](docs/api-contract.md)과 자기 담당 폴더의 README를 확인합니다.
+로컬 개발은 Wrangler의 로컬 R2를 사용하며 실제 Cloudflare 저장소에 업로드하지 않습니다. `.dev.vars`는 Git에서 제외합니다. 빌더·MCP 연결과 운영 배포는 아직 수행하지 않았습니다.
+
+1. [공통 요청 계약](docs/api-contract.md), [증빙 저장·조회 안내](docs/evidence-storage.md)와 자기 담당 폴더의 README를 확인합니다.
 2. 이슈를 만들고 **실제 이슈 번호**로 브랜치를 생성합니다. 아래 `12`는 예시입니다.
 
 ```bash
@@ -44,10 +52,10 @@ API 키, 실제 신청자 정보, 비공개 보고서, 업로드 파일과 생�
 
 ## 현재 실행할 수 있는 검사
 
-Node.js 22에서 추가 패키지 설치 없이 GitHub 메타데이터 자동화를 검사할 수 있습니다.
+타입·계약·저장/조회·자동 삭제·HTTP 테스트와 GitHub 메타데이터 검사, 배포 없는 Worker 빌드를 실행합니다.
 
 ```bash
-node --test tests/metadata.test.cjs
+npm run check
 ```
 
-CI는 이 검사와 PR 브랜치 이름을 확인합니다. 제품 기능의 실행·타입 검사·빌드 명령은 실제 구현 및 의존성을 추가할 때 정의합니다.
+CI도 같은 검사와 PR 브랜치 이름을 확인합니다. `npm test`는 로컬 Workers 런타임과 R2 바인딩에서 실행하며 원격 R2 자격 증명이 필요 없습니다. `npm run build`는 배포 없는 번들 검증입니다.

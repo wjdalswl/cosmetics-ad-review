@@ -27,4 +27,12 @@ jobs:
           node -e 'if (!/^#[1-9]\d*\/(a|b)-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(process.env.PR_HEAD_REF || "")) { console.error("브랜치 형식: #이슈번호/a-기능명 또는 #이슈번호/b-기능명"); process.exit(1); }'
       - name: Test repository automation
         run: node --test tests/metadata.test.cjs
+      - name: Install Worker dependencies
+        run: npm ci
+      - name: Typecheck Worker and contracts
+        run: npm run typecheck
+      - name: Test Worker with local R2
+        run: npm test
+      - name: Build Worker without deploying
+        run: npm run build
 

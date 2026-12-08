@@ -3,6 +3,7 @@
 - Be My Agent 빌더를 사용자 인터페이스로 사용합니다. 별도 웹 앱이나 기존 cosmetics-ad-checker 구현을 자동으로 가져오지 않습니다.
 - A: 광고 OCR·분석·수정, 빌더 연결, MCP 통합·배포.
 - B: 자료 OCR·청킹·검색·증빙 검증.
+- 현재 제품 런타임은 Cloudflare Workers·TypeScript입니다. Node.js 22.12 이상(22 LTS)을 사용하고 `npm run check`로 타입·제품 테스트·메타데이터·배포 없는 빌드를 검증합니다.
 - 공통 계약은 `docs/api-contract.md` 및 `src/shared/contracts/`를 함께 확인합니다. 변경 시 상대 담당자에게 영향을 설명하고 예시를 갱신합니다.
 - 새 브랜치는 사용자가 정한 `#이슈번호/a-기능명` 또는 `#이슈번호/b-기능명`을 사용합니다. 이름에 `#`가 있으므로 셸에서 인용합니다.
 - 이슈 작성은 `.agents/skills/create-issue/`, 커밋·푸시·PR은 `.agents/skills/commit-push/`, 코드 검토는 `.agents/skills/code-review/`를 사용합니다.
