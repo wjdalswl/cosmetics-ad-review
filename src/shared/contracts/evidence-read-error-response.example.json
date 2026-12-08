@@ -1,0 +1,36 @@
+{
+  "request_id": "550e8400-e29b-41d4-a716-446655440000",
+  "claim_id": "b58c41e2-9ea1-4c28-88af-2aebc95c8f61",
+  "status": "error",
+  "reviewed_document_ids": [
+    "f73e832d-6e71-4a92-8c9e-1f97d59b83a0"
+  ],
+  "comparisons": [
+    {
+      "field": "product_identity",
+      "claim_value": "○○크림",
+      "evidence_value": "성분분석서에 기재된 제품명은 ○○크림",
+      "status": "supported",
+      "citations": [
+        {
+          "document_id": "f73e832d-6e71-4a92-8c9e-1f97d59b83a0",
+          "page": 1,
+          "quote": "제품명 ○○크림, 제조 Lot DEMO-01"
+        }
+      ],
+      "reason": "신청 제품명과 성분분석서의 제품명이 일치합니다."
+    }
+  ],
+  "missing_information": [],
+  "limitations": [
+    "임상시험보고서를 조회하지 못해 시험 시료, 측정 시점 및 보습 결과를 확인할 수 없습니다."
+  ],
+  "errors": [
+    {
+      "stage": "file_read",
+      "document_id": "e2b492c8-4c13-47d0-a65f-2ec8bc354a91",
+      "code": "STORAGE_READ_FAILED",
+      "message": "파일을 읽지 못했습니다. 잠시 후 다시 시도해 주세요."
+    }
+  ]
+}
