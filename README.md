@@ -45,6 +45,7 @@ git switch -c '#12/b-document-parser'
 - [협업 규칙](CONTRIBUTING.md)
 - [이슈·PR·라벨 규칙](docs/workflow.md)
 - [공통 입출력](docs/api-contract.md)
+- [A 데이터 모델·예시 호출 흐름](docs/a-data-model.md)
 - [MCP 연결·테스트 도구 사용법](src/mcp/README.md)
 - [Cloudflare 환경 분리·수동 배포 절차](docs/cloudflare-deployment.md)
 - [B 작업 시작 안내](docs/b-handoff.md)
