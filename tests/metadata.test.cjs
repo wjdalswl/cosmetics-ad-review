@@ -25,6 +25,18 @@ test('content classification and conservative path fallback work', () => {
   assert.equal(selectLabel({ files: ['src/retrieval/search.ts', 'docs/api.md'] }), undefined);
 });
 
+test('Java test paths infer Test while title types keep priority', () => {
+  const files = [
+    'src/test/java/io/github/cosmeticsadreview/adreview/ClaimExtractorTest.java',
+    'src/test/java/io/github/cosmeticsadreview/retrieval/SearchTest.java',
+  ];
+  assert.equal(selectLabel({ files }), 'Test ✅');
+  assert.equal(selectLabel({ files: [...files, 'tests/metadata.test.cjs'] }), 'Test ✅');
+  assert.equal(selectLabel({ title: '[Fix] 인용 페이지 수정하기', files }), 'Fix 🐛');
+  assert.equal(selectLabel({ title: '초기 환경 구성하기', files }), 'Setting ⚙️');
+  assert.equal(selectLabel({ files: [...files, 'src/main/java/io/github/cosmeticsadreview/retrieval/Search.java'] }), undefined);
+});
+
 test('explicit teammate assignment precedes valid branch role and author', () => {
   assert.deepEqual(selectAssignees({ author: 'wjdalswl', body: '담당: B', branch: '#12/a-ad-ocr' }), ['sunnny619']);
   assert.deepEqual(selectAssignees({ author: 'wjdalswl', body: '담당: @sunnny619' }), ['sunnny619']);
@@ -89,6 +101,46 @@ test('all eight product domains have specific path evidence', () => {
   for (const [path, expected] of cases) {
     assert.deepEqual(selectDomainLabels({ files: [path] }), expected, path);
   }
+});
+
+test('Java source and test packages map to their product domains', () => {
+  const cases = [
+    ['adreview/ClaimExtractor', ['ad-review']],
+    ['adreview/rules/RuleMatcher', ['ad-review', 'rules']],
+    ['retrieval/Search', ['retrieval']],
+    ['evidence/ReportParser', ['evidence']],
+    ['mcp/ToolRegistry', ['integration']],
+    ['shared/contracts/ReviewRequest', ['integration']],
+    ['shared/ocr/OcrClient', ['ocr']],
+    ['regulatory/Regulation', ['rules']],
+    ['regulatory/rules/Rule', ['rules']],
+  ];
+  for (const sourceSet of ['main', 'test']) {
+    for (const [packagePath, expected] of cases) {
+      const path = `src/${sourceSet}/java/io/github/cosmeticsadreview/${packagePath}${sourceSet === 'test' ? 'Test' : ''}.java`;
+      assert.deepEqual(selectDomainLabels({ files: [path] }), expected, path);
+    }
+  }
+});
+
+test('contract examples retain integration labels after moving to docs', () => {
+  const path = 'docs/contracts/review-request.example.json';
+  assert.deepEqual(selectDomainLabels({ files: [path] }), ['integration']);
+  assert.equal(selectLabel({ files: [path] }), 'Docs 📃');
+  assert.deepEqual(selectDomainLabels({ files: [{ filename: path, previous_filename: 'src/shared/contracts/review-request.example.json' }] }), ['integration']);
+});
+
+test('Gradle and application scaffold changes do not imply product domains', () => {
+  const files = [
+    'build.gradle', 'settings.gradle', 'gradlew', 'gradlew.bat',
+    'gradle/wrapper/gradle-wrapper.properties', 'gradle/wrapper/gradle-wrapper.jar',
+    'src/main/java/io/github/cosmeticsadreview/CosmeticsAdReviewApplication.java',
+    'src/test/java/io/github/cosmeticsadreview/CosmeticsAdReviewApplicationTests.java',
+    'src/main/resources/application.yml',
+  ];
+  assert.deepEqual(selectDomainLabels({ title: '[Setting] Spring Boot 초기 환경 구성하기', files }), []);
+  assert.equal(selectLabel({ files }), undefined);
+  assert.equal(selectLabel({ title: '[Setting] Spring Boot 초기 환경 구성하기', files }), 'Setting ⚙️');
 });
 
 test('titles and real blockquote content infer relevant domains', () => {

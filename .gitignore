@@ -1,12 +1,22 @@
+# Java / Gradle
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.factorypath
+
+# GitHub automation / local tools
 node_modules/
-dist/
 coverage/
-.wrangler/
+
+# Local configuration / private data
 .env
 .env.*
 !.env.example
-.dev.vars
-.dev.vars.*
 uploads/
 private-data/
 indexes/

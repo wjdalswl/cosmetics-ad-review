@@ -39,20 +39,20 @@ function selectLabel({ title = '', body = '', files = [] }) {
   const inferred = inferTextType(title) || inferTextType(contentLines(body));
   if (inferred) return labels[inferred];
   if (files.length && files.every((path) => /^(?:docs\/|.*\.md$)/i.test(path))) return labels.docs;
-  if (files.length && files.every((path) => /^(?:tests\/|evals\/)|\.(?:test|spec)\.[cm]?[jt]s$/.test(path))) return labels.test;
+  if (files.length && files.every((path) => /^(?:tests\/|evals\/|src\/test\/java\/)|\.(?:test|spec)\.[cm]?[jt]s$/.test(path))) return labels.test;
   if (files.length && files.every((path) => /^\.github\/(?:workflows\/|scripts\/|labels\.json$)/.test(path))) return labels.ci;
   // Ambiguous changes retain their existing labels; do not guess that all src changes are features.
   return undefined;
 }
 
 const domainRules = [
-  ['ad-review', /(?:^|\/)(?:ad-review)(?:\/|[.-])/, /광고(?:\s*(?:문구|주장|표현|포스터|이미지))?\s*(?:OCR|분석|검사|검토|수정|추출)|주장\s*추출|규칙\s*매칭|문맥\s*판단|수정안|재검사/iu],
-  ['rules', /(?:^|\/)(?:rules|regulations|functional-scope)(?:\/|[.-])/, /법령|규정|지침|기능성\s*범위|실증\s*요건|처분\s*사례|규칙\s*(?:데이터|사전|기준)/iu],
+  ['ad-review', /(?:^|\/)(?:ad-review|adreview)(?:\/|[.-])/, /광고(?:\s*(?:문구|주장|표현|포스터|이미지))?\s*(?:OCR|분석|검사|검토|수정|추출)|주장\s*추출|규칙\s*매칭|문맥\s*판단|수정안|재검사/iu],
+  ['rules', /(?:^|\/)(?:rules|regulatory|regulations|functional-scope)(?:\/|[.-])/, /법령|규정|지침|기능성\s*범위|실증\s*요건|처분\s*사례|규칙\s*(?:데이터|사전|기준)/iu],
   ['ocr', /(?:^|[\/-])ocr(?:\/|[.-])/, /\bOCR\b|스캔\s*(?:PDF|문서|이미지)|이미지.{0,12}(?:문구|텍스트)\s*추출/iu],
   ['retrieval', /(?:^|\/)(?:retrieval)(?:\/|[.-])/, /청킹|임베딩|인덱싱|(?:근거|규정|벡터|의미)\s*검색|검색\s*(?:API|기능|결과|정확도|평가)|\b(?:RAG|retrieval)\b/iu],
   ['evidence', /(?:^|\/)(?:evidence)(?:\/|[.-])/, /시험\s*(?:보고서|정보|조건)|증빙|보고서\s*(?:분석|추출|대조|검증)/iu],
   ['builder', /(?:^|\/)(?:builder)(?:\/|[.-])/, /빌더|\bbe[\s-]*my[\s-]*agent\b|프롬프트|최종\s*의견서/iu],
-  ['integration', /^(?:src\/mcp\/|src\/shared\/contracts\/)|(?:^|\/)(?:wrangler|api-contract|protocol)(?:\/|[.-])|^\.github\/workflows\/deploy[.-]/, /\bMCP\b|\bCloudflare\b|공통\s*(?:계약|입출력)|A\s*(?:↔|→|<->)\s*B|API\s*인증|인증\s*(?:토큰|연결|설정)|배포/iu],
+  ['integration', /^(?:src\/(?:mcp|shared\/contracts)\/|src\/(?:main|test)\/java\/io\/github\/cosmeticsadreview\/(?:mcp|shared\/contracts)\/|docs\/contracts\/)|(?:^|\/)(?:wrangler|api-contract|protocol)(?:\/|[.-])|^\.github\/workflows\/deploy[.-]/, /\bMCP\b|\bCloudflare\b|공통\s*(?:계약|입출력)|A\s*(?:↔|→|<->)\s*B|API\s*인증|인증\s*(?:토큰|연결|설정)|배포/iu],
   ['evaluation', /^(?:evals\/)|(?:^|\/)(?:evaluation|eval|check-leak)(?:\/|[.-])/, /골든\s*셋|성능\s*(?:평가|측정)|모델\s*비교|평가\s*(?:기준|스크립트|데이터|체계)|\bevaluation\b/iu],
 ];
 const domainNames = new Set(definitions.map(({ name }) => name));

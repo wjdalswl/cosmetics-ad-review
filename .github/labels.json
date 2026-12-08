@@ -12,6 +12,6 @@
   {"name":"retrieval","color":"A1E0DD","description":"청킹·임베딩·인덱싱·근거 검색 API"},
   {"name":"evidence","color":"5CC2C6","description":"시험 정보 구조화·광고와 보고서 대조·불일치·부족한 자료"},
   {"name":"builder","color":"88AED2","description":"빌더 입력·프롬프트·도구 호출 흐름·최종 의견서 출력"},
-  {"name":"integration","color":"D4F1D8","description":"공통 계약·MCP 연결·인증·Cloudflare 배포"},
+  {"name":"integration","color":"D4F1D8","description":"공통 계약·MCP 연결·인증·서버 배포"},
   {"name":"evaluation","color":"F7DFF6","description":"골든셋·평가 기준과 스크립트·모델 비교·전체 성능 측정"}
 ]

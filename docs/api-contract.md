@@ -1,6 +1,6 @@
 # A ↔ B 공통 계약 초안 v0.1
 
-병렬 개발용 초안입니다. 업로드·저장 방식, 실행 환경, MCP 도구명, 실제 런타임 검증 스키마는 구현하면서 함께 정합니다. 예시 JSON은 합성 데이터입니다.
+병렬 개발용 초안입니다. 제품 코드는 Java 21·Spring Boot로 구현합니다. 업로드·저장 방식, MCP 도구명, Java DTO와 런타임 검증 규칙은 구현하면서 함께 정합니다. 예시 JSON은 합성 데이터입니다.
 
 ## 공통 규칙
 
@@ -14,7 +14,7 @@
 
 `schema_version`, `request_id`, `claim_id`, `claim_text`, `product`, `required_evidence_types`, `checks`, `document_ids`를 전달합니다.
 
-[요청 예시](../src/shared/contracts/evidence-request.example.json)
+[요청 예시](contracts/evidence-request.example.json)
 
 ## B → A 증빙 결과
 
@@ -31,7 +31,7 @@
 
 각 comparison에는 `field`, `claim_value`, `evidence_value`, `status`, `citations`, `reason`을 포함하는 방향으로 구현합니다. 값이 없으면 `null`을 사용하고 추측으로 채우지 않습니다. 120시간 주장에 48시간 측정 자료만 있으면 120시간 확인 부족이며, 그 사실만으로 효과의 거짓을 단정하지 않습니다.
 
-[응답 예시](../src/shared/contracts/evidence-response.example.json)
+[응답 예시](contracts/evidence-response.example.json)
 
 ## 규정 검색
 
