@@ -18,7 +18,9 @@ evals/dev/evidence/
 └── generator/                 # 재생성·검증 스크립트 (개발 도구)
 ```
 
-광고 주장은 모두 "1회 사용으로 120시간 보습 지속"이고 제품은 `담결 세라 장벽 크림`(일반 화장품)입니다. case-05만 수치 주장("1회 사용 120시간 후 피부 수분량 13% 증가")을 씁니다.
+1~12번의 기본 광고 주장은 "1회 사용으로 120시간 보습 지속"이고 제품은 `담결 세라 장벽 크림`(일반 화장품)입니다. case-05만 수치 주장("1회 사용 120시간 후 피부 수분량 13% 증가")을 씁니다.
+
+13번은 별도로 작성한 서술형 PDF입니다. 비교 테스트는 1·13·4번 각각에 같은 문구 “120시간 보습”을 사용하며 13번의 요청 ID 자리표시자는 호출 시 UUID로 교체합니다.
 
 ## 사례와 기대 판정
 
@@ -35,6 +37,7 @@ evals/dev/evidence/
 | case-09-product-alias | 제품명 띄어쓰기·용량 표기만 다름 | supported | supported | supported | supported | supported |
 | case-10-ambiguous-table | 96·120시간 열 제목 병합 | supported | supported | **needs_review** | **needs_review** | 미정 (제안 needs_review) |
 | case-11-no-documents | 제출 자료 없음 | - | - | - | - | insufficient |
+| case-13-narrative-report | 표 없이 본문에 120시간 실측 결과를 기재 | supported | 해당 없음 | supported | supported | supported |
 | case-12-corrupted | 손상된 PDF | - | - | - | - | error |
 
 **종합 상태가 "미정"인 사례**는 항목별 결과를 합치는 규칙이 A와 합의되지 않아 `expected_status.value`를 `null`로 두고 `proposal`에 제안값만 적었습니다. 합의 후 값을 채웁니다.

@@ -151,6 +151,18 @@
       "expected_status": "error",
       "proposal": null,
       "check_statuses": {}
+    },
+    {
+      "case_id": "case-13-narrative-report",
+      "description": "case-01과 같은 시험(DCR-26-0932)·같은 수치를 표 없이 서술형 요약서 양식으로 담았다. 결과 표가 없고 근거가 본문 문장에 있다.",
+      "changed_condition": "양식: 표형 최종보고서 → 공문형 서술 요약서 (명조체, 번호 문단, 결과 표 없음, 'Lot' 대신 '제조번호')",
+      "expected_status": "supported",
+      "proposal": null,
+      "check_statuses": {
+        "product_identity": "supported",
+        "measurement_time": "supported",
+        "endpoint": "supported"
+      }
     }
   ]
 }
