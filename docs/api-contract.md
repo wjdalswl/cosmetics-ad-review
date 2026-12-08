@@ -70,7 +70,7 @@ A는 원문과 출처를 광고 검토에 사용합니다. 검색 성공만으�
 
 ## 구현 및 기존 자료
 
-[요청 검증기](../src/shared/contracts/types.ts)는 두 API 모두 신청·주장 UUID와 1~4개의 증빙 파일 UUID를 검증합니다. B의 검색·증빙 검증 응답도 구현 전입니다. [과거 요청 예시](../src/shared/contracts/evidence-request.v0.1.example.json)와 [개발 평가 자료](../evals/dev/evidence/README.md)는 v0.1 자료입니다.
+[요청 검증기](../src/shared/contracts/types.ts)는 두 API 모두 신청·주장 UUID와 1~4개의 증빙 파일 UUID를 검증합니다. B 내부의 [verifyEvidence](../src/evidence/verify.ts)는 요청 검증, 신청별 PDF 조회, 항목별 비교를 거쳐 증빙 검증 응답을 반환합니다. 규정 검색 및 B의 HTTP 연결은 후속 구현입니다. [과거 요청 예시](../src/shared/contracts/evidence-request.v0.1.example.json)와 [개발 평가 자료](../evals/dev/evidence/README.md)는 v0.1 자료입니다.
 
 ## `functional_types` 공통 코드
 
