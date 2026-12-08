@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { selectLabel, selectAssignees, syncMetadata } = require('../.github/scripts/metadata.cjs');
+const { selectLabel, selectDomainLabels, selectAssignees, syncMetadata } = require('../.github/scripts/metadata.cjs');
 
 test('explicit title type takes priority over body keywords', () => {
   assert.equal(selectLabel({ title: '[Feat] OCR 기능 구현하기', body: '테스트 추가와 오류 수정' }), 'Feat ✨');
@@ -72,4 +72,82 @@ test('only opened events auto-assign; edits and reopening preserve an empty list
     assert.deepEqual(calls.filter(([method]) => method === 'addAssignees'), action === 'opened' ? [['addAssignees', ['wjdalswl']]] : [], action);
     assert.deepEqual(calls.filter(([method]) => method === 'addLabels'), [['addLabels', ['Docs 📃']]], action);
   }
+});
+
+
+test('all eight product domains have specific path evidence', () => {
+  const cases = [
+    ['src/ad-review/claim-extractor.ts', ['ad-review']],
+    ['src/ad-review/rules/index.ts', ['ad-review', 'rules']],
+    ['src/shared/ocr/client.ts', ['ocr']],
+    ['src/retrieval/chunk-document.ts', ['retrieval']],
+    ['src/evidence/parse-report.ts', ['evidence']],
+    ['builder/instructions.md', ['builder']],
+    ['src/shared/contracts/evidence.ts', ['evidence', 'integration']],
+    ['evals/holdout/search.jsonl', ['evaluation']],
+  ];
+  for (const [path, expected] of cases) {
+    assert.deepEqual(selectDomainLabels({ files: [path] }), expected, path);
+  }
+});
+
+test('titles and real blockquote content infer relevant domains', () => {
+  const cases = [
+    ['[Feat] 광고 포스터 OCR 구현하기', ['ad-review', 'ocr']],
+    ['[Docs] 기능성 범위와 법령 지침 정리하기', ['rules']],
+    ['[Feat] 청킹과 임베딩 구현하기', ['retrieval']],
+    ['[Fix] 시험보고서 추출 오류 수정하기', ['evidence']],
+    ['[Feat] 빌더 프롬프트 설정하기', ['builder']],
+    ['[Feat] MCP 서버 연결하기', ['integration']],
+    ['[Test] 검색 평가용 골든셋 만들기', ['retrieval', 'evaluation']],
+  ];
+  for (const [title, expected] of cases) {
+    assert.deepEqual(selectDomainLabels({ title }), expected, title);
+  }
+  assert.deepEqual(selectDomainLabels({ body: '> [!NOTE]\n> ### [해결 방법]\n> 시험보고서에서 사용 조건을 추출합니다.' }), ['evidence']);
+  assert.deepEqual(selectDomainLabels({ title: '[Feat] OCR 결과 보존하기', files: ['src/ad-review/extract.ts'], body: '부가 설명: 골든셋과 시험보고서 사례' }), ['ad-review', 'ocr']);
+});
+
+test('template examples, labels tables, code samples, exclusions and generic tests do not infer domains', () => {
+  const body = '<!-- OCR, 청킹, 시험보고서, MCP, 법령, 빌더, 골든셋, 광고 검사 -->\n'
+    + '## OCR\n> OCR 구현 예시\n```text\nOCR 구현하기\n```\n'
+    + '| ocr | 이미지 추출 |\n기능 라벨: OCR, 청킹, MCP, 골든셋\n'
+    + 'OCR은 이번 범위에서 제외합니다.\n시험보고서는 변경하지 않습니다.\n빌더 변경 없음\n';
+  assert.deepEqual(selectDomainLabels({ title: '[CI] 라벨 자동 분류 구현하기', body, files: ['.github/scripts/metadata.cjs', 'tests/metadata.test.cjs'] }), []);
+  assert.deepEqual(selectDomainLabels({ title: '[Test] 단위 테스트 추가하기', files: ['tests/helpers.test.cjs', 'docs/testing.md'] }), []);
+  assert.deepEqual(selectDomainLabels({ body: null }), []);
+});
+
+test('file moves retain both relevant domains and ambiguous requests add nothing', () => {
+  assert.deepEqual(selectDomainLabels({ files: [{ filename: 'src/evidence/parser.ts', previous_filename: 'src/retrieval/parser.ts' }] }), ['retrieval', 'evidence']);
+  assert.deepEqual(selectDomainLabels({ title: '구조 정리', files: ['src/shared/util.ts'] }), []);
+});
+
+test('PR sync paginates files even with explicit type, adds domains, and preserves manual labels', async () => {
+  const calls = [];
+  const endpoint = () => {};
+  const github = {
+    rest: {
+      pulls: { listFiles: endpoint },
+      issues: {
+        get: async () => ({ data: { number: 12, title: '[Feat] 광고 OCR 추가하기', body: null, labels: [{ name: 'Fix 🐛' }, { name: 'rules' }, { name: 'custom' }], assignees: [{ login: 'sunnny619' }], user: { login: 'wjdalswl', type: 'User' } } }),
+        addLabels: async (input) => calls.push(['addLabels', input.labels]),
+        removeLabel: async (input) => calls.push(['removeLabel', input.name]),
+        addAssignees: async (input) => calls.push(['addAssignees', input.assignees]),
+      },
+    },
+    paginate: async (method, args) => {
+      assert.equal(method, endpoint);
+      assert.deepEqual(args, { owner: 'wjdalswl', repo: 'cosmetics-ad-review', pull_number: 12, per_page: 100 });
+      calls.push(['paginate']);
+      // Octokit's paginate returns files collected across all API pages.
+      return [{ filename: 'src/ad-review/ocr.ts' }, { filename: 'src/retrieval/search.ts' }];
+    },
+  };
+  await syncMetadata({ github, context: { repo: { owner: 'wjdalswl', repo: 'cosmetics-ad-review' }, payload: { action: 'synchronize', pull_request: { number: 12 } } }, core: { info() {} } });
+  assert.deepEqual(calls, [
+    ['paginate'],
+    ['addLabels', ['Feat ✨', 'ad-review', 'ocr', 'retrieval']],
+    ['removeLabel', 'Fix 🐛'],
+  ]);
 });
