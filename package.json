@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:metadata": "node --test tests/metadata.test.cjs",
-    "build": "wrangler deploy --dry-run --outdir dist",
+    "build": "wrangler deploy --env \"\" --dry-run --outdir dist/local && wrangler deploy --env staging --dry-run --outdir dist/staging && wrangler deploy --env production --dry-run --outdir dist/production",
     "check": "npm run typecheck && npm test && npm run test:metadata && npm run build"
   },
   "devDependencies": {
