@@ -1,4 +1,5 @@
-import { validateReviewCase, type ReviewCase } from '../shared/contracts/review-models';
+import type { ReviewCase } from '../shared/contracts/review-models';
+import { assertCurrentClaim } from './input-state';
 import { validateRegulationSearchRequest, type RegulationSearchRequest } from '../shared/contracts/types';
 import type { BClient } from './b-client';
 import { ResponseContractError, type EvidenceVerificationResponse, type RegulationSearchResponse } from './b-responses';
@@ -6,9 +7,7 @@ import { BTransportError, type BCallContext, type BFailureKind } from './b-trans
 
 /** 내부 필드·저장 경로·입력 버전을 B 요청 JSON으로 복사하지 않습니다. */
 export function createClaimRequest(review: ReviewCase, claimId: string, now: Date = new Date()): RegulationSearchRequest {
-  validateReviewCase(review);
-  const claim = review.claims.find(item => item.claim_id === claimId);
-  if (!claim) throw new Error('현재 신청에서 광고 주장을 찾지 못했습니다.');
+  const claim = assertCurrentClaim(review, claimId);
   if (!Number.isFinite(now.getTime())) throw new Error('현재 시각이 유효하지 않습니다.');
   for (const id of claim.evidence_file_ids) {
     const file = review.attachments.find(item => item.file_id === id);
