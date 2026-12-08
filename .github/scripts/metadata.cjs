@@ -1,7 +1,8 @@
 'use strict';
 
 const definitions = require('../labels.json');
-const labels = Object.fromEntries(definitions.map((item) => [item.name.split(' ')[0].toLowerCase(), item.name]));
+const typeDefinitions = definitions.filter(({ name }) => /^(Setting|Feat|Fix|Refactor|Test|Docs|CI) /.test(name));
+const labels = Object.fromEntries(typeDefinitions.map((item) => [item.name.split(' ')[0].toLowerCase(), item.name]));
 const members = { A: 'wjdalswl', B: 'sunnny619' };
 const allowed = new Set(Object.values(members));
 
@@ -75,7 +76,7 @@ async function syncMetadata({ github, context, core }) {
       await github.rest.issues.addLabels({ ...issueParams, labels: [selected] });
     }
     for (const label of currentLabels) {
-      if (label !== selected && definitions.some((definition) => definition.name === label)) {
+      if (label !== selected && typeDefinitions.some((definition) => definition.name === label)) {
         try { await github.rest.issues.removeLabel({ ...issueParams, name: label }); }
         catch (error) { if (error.status !== 404) throw error; }
       }

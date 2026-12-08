@@ -6,8 +6,8 @@ Be My Agent 빌더와 MCP 서버를 연결하는 화장품 광고 검토 프로�
 
 | 담당 | 개발 범위 | 폴더 |
 | --- | --- | --- |
-| A · 민지 · @wjdalswl | 광고 OCR, 주장 추출, 규칙 검사, 수정·재검사, 빌더 연결, MCP 통합·Cloudflare 배포 | `src/ad-review/`, `src/mcp/`, `builder/` |
-| B · 선의 · @sunnny619 | 규정·보고서 처리, 청킹·임베딩·검색, 증빙 추출·대조 | `src/retrieval/`, `src/evidence/` |
+| A | 광고 OCR, 주장 추출, 규칙 검사, 수정·재검사, 빌더 연결, MCP 통합·Cloudflare 배포 | `src/ad-review/`, `src/mcp/`, `builder/` |
+| B | 규정·보고서 처리, 청킹·임베딩·검색, 증빙 추출·대조 | `src/retrieval/`, `src/evidence/` |
 | 공동 | 요청·응답 계약, 공통 OCR 연결, 통합 테스트·평가 | `src/shared/`, `tests/`, `evals/` |
 
 사용자 화면은 Be My Agent 빌더를 사용합니다. 별도 웹 애플리케이션은 현재 범위에 포함하지 않습니다. 빌더의 입력·첨부 지원 범위는 실제 연결 단계에서 확인합니다.

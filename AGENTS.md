@@ -1,8 +1,8 @@
 # 프로젝트 작업 지침
 
 - Be My Agent 빌더를 사용자 인터페이스로 사용합니다. 별도 웹 앱이나 기존 cosmetics-ad-checker 구현을 자동으로 가져오지 않습니다.
-- A(민지, wjdalswl): 광고 OCR·분석·수정, 빌더 연결, MCP 통합·배포.
-- B(선의, sunnny619): 자료 OCR·청킹·검색·증빙 검증.
+- A: 광고 OCR·분석·수정, 빌더 연결, MCP 통합·배포.
+- B: 자료 OCR·청킹·검색·증빙 검증.
 - 공통 계약은 `docs/api-contract.md` 및 `src/shared/contracts/`를 함께 확인합니다. 변경 시 상대 담당자에게 영향을 설명하고 예시를 갱신합니다.
 - 새 브랜치는 사용자가 정한 `#이슈번호/a-기능명` 또는 `#이슈번호/b-기능명`을 사용합니다. 이름에 `#`가 있으므로 셸에서 인용합니다.
 - 이슈 작성은 `.agents/skills/create-issue/`, 커밋·푸시·PR은 `.agents/skills/commit-push/`, 코드 검토는 `.agents/skills/code-review/`를 사용합니다.

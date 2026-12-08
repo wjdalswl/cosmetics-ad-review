@@ -47,10 +47,10 @@ test('invalid role branches and commented assignments cannot choose another user
   assert.deepEqual(selectAssignees({ author: 'wjdalswl', body: '담당: @outsider' }), ['wjdalswl']);
 });
 
-test('sync changes only managed labels and preserves an existing assignee', async () => {
+test('sync changes only type labels and preserves area labels and an existing assignee', async () => {
   const calls = [];
   const github = { rest: { issues: {
-    get: async () => ({ data: { number: 7, title: '[Fix] OCR 오류 수정하기', labels: [{ name: 'Feat ✨' }, { name: 'priority:high' }], assignees: [{ login: 'sunnny619' }], user: { login: 'wjdalswl', type: 'User' } } }),
+    get: async () => ({ data: { number: 7, title: '[Fix] OCR 오류 수정하기', labels: [{ name: 'Feat ✨' }, { name: 'ocr' }, { name: 'ad-review' }], assignees: [{ login: 'sunnny619' }], user: { login: 'wjdalswl', type: 'User' } } }),
     addLabels: async (input) => calls.push(['addLabels', input.labels]),
     removeLabel: async (input) => calls.push(['removeLabel', input.name]),
     addAssignees: async (input) => calls.push(['addAssignees', input.assignees]),
