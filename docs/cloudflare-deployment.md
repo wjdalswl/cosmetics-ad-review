@@ -93,7 +93,7 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 ## 일시적인 MCP 클라이언트 기능 진단
 
-`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 초기 선언 관찰은 커밋 `68faf43`의 [종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)로 마쳤고, 아래 파일 확장 시험에서 다시 켰습니다. 현재 저장소의 진단·파일 시험 두 플래그는 `false`지만 **이번 종료 설정의 staging 재배포는 아직 수행하지 않았습니다.** 로컬·production의 기본값도 꺼짐입니다.
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 초기 선언 관찰은 커밋 `68faf43`의 [종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)로 마쳤고, 아래 파일 확장 시험에서 다시 켰습니다. 커밋 `96cf598`의 [종료 배포 #48085667240](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48085667240)를 완료해 원격 staging의 진단·파일 시험 두 플래그를 모두 껐습니다. 원격 discovery의 파일 확장과 도구 목록의 `probe_pdf_original`이 사라지고 `echo`가 정상 동작하는지 확인했습니다. 빌더 리소스도 echo 1개로 갱신하고 기존 테스트 Agent의 복원 후 실행까지 확인했습니다. 로컬·production의 기본값도 꺼짐입니다.
 
 로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
 
