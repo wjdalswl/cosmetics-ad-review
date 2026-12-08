@@ -1,3 +1,4 @@
+import { parseEvidenceVerificationResponse } from '../shared/contracts/responses';
 import { validateEvidenceVerificationRequest, type EvidenceVerificationRequest } from '../shared/contracts/types';
 import { extractEvidenceFiles, type EvidencePage } from './extract';
 import { structureStudyPages, type StudyFacts } from './study';
@@ -122,5 +123,7 @@ export function compareEvidence(req: EvidenceVerificationRequest, extraction: Ex
 export async function verifyEvidence(bucket: R2Bucket, input: unknown, accessToken: string) {
   const request = validateEvidenceVerificationRequest(input);
   const extracted = await extractEvidenceFiles(bucket, request.evidence_file_ids, { requestId: request.request_id, accessToken });
-  return compareEvidence(request, extracted);
+  const result = compareEvidence(request, extracted);
+  parseEvidenceVerificationResponse(result, request);
+  return result;
 }
