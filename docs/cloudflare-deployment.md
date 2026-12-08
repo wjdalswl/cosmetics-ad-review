@@ -93,11 +93,15 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 ## 일시적인 MCP 클라이언트 기능 진단
 
-`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 현재 staging 실측에만 켜 두었으며 확인 후 `false`로 되돌리고 재배포합니다. 로컬·production의 기본값은 꺼짐입니다.
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. staging 실측을 마쳐 저장소의 설정을 `false`로 되돌렸습니다. **이 종료 설정의 staging 재배포는 아직 수행하지 않았습니다.** 로컬·production의 기본값은 꺼짐입니다.
 
 로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
 
-`initialize`와 실제 `tools/call`을 각각 관찰합니다. 현재 legacy stateless 서버는 호출마다 새로 생성되므로 `absent_on_request`는 지원하지 않는다는 뜻이 아니라 그 호출에 선언이 없다는 뜻입니다. 최신 프로토콜은 요청별 `_meta`의 선언을 확인합니다. 파일 관련 필드 진단은 정해 둔 키의 존재만 확인하므로 `false`만으로 모든 파일 전달 경로가 없다고 단정하지 않습니다.
+legacy 클라이언트는 `initialize`와 실제 `tools/call`을 구분해서 관찰합니다. 현재 legacy stateless 서버는 호출마다 새로 생성되므로 `absent_on_request`는 지원하지 않는다는 뜻이 아니라 그 호출에 선언이 없다는 뜻입니다. 최신 프로토콜은 요청별 `_meta`의 선언을 확인합니다. 파일 관련 필드 진단은 정해 둔 키의 존재만 확인하므로 `false`만으로 모든 파일 전달 경로가 없다고 단정하지 않습니다.
+
+2026-12-08 커밋 `6454a64`를 [GitHub Actions #48081542646](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48081542646)으로 staging에 배포한 뒤 기존 MCP 테스트 Agent의 편집기 echo와 Playground 합성 PDF 첨부를 실행했습니다. `tools/list`·`tools/call`은 HTTP 200이었고, `2026-07-28` 프로토콜의 `request_envelope`에서 지원 선언을 확인했습니다. 이 방식에는 별도 `initialize` 관찰이 필요하지 않았습니다.
+
+실측 요청은 파일 전송 확장·MCP Apps HTML UI·elicitation·roots를 선언하지 않았으며, 확인 대상으로 정한 메타데이터·인자의 파일 필드도 없었습니다. PDF 실행 결과에 입력 표식과 추출 본문이 나왔지만 원본 PDF의 Worker 전송 성공을 뜻하지 않습니다. [상세 관찰과 남은 경로](../builder/partner-setup.md#mcp-클라이언트-지원-선언-실측)를 참고합니다.
 
 MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전송 테스트의 조건이며 전송 성공 자체가 아닙니다. [MCP Apps 명세](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 참고합니다.
 
@@ -109,7 +113,9 @@ MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전�
 
 증빙은 7일 후 만료되므로 오늘 올린 임시 파일 ID를 심사용 고정 입력으로 사용하지 않습니다. 심사 시 새 PDF를 업로드해 검토할 수 있어야 합니다.
 
-## 현재 확인한 상태 (2026-12-08)
+## 최초 Actions 배포 확인 (2026-12-08)
+
+아래는 최초 Actions 배포 기록입니다. 이후 파일 전달 조사용 `6454a64` 배포와 진단 종료 설정의 재배포 여부는 위 진단 절차에서 따로 관리합니다.
 
 | 항목 | 확인한 값 |
 | --- | --- |

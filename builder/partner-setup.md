@@ -118,6 +118,28 @@ no real efficacy evidence.
 
 위 임시 UI 변경은 저장하지 않고 편집기를 다시 불러와 취소했습니다. 기존 MCP 테스트 Agent의 4개 카드·3개 연결선, 원래 echo 지시문·기본 입력, 도구 모드 켬을 복원하고 Save 버튼 비활성화와 모든 변경 저장 표시를 재확인했습니다. 파트너 릴리즈는 다시 확인했을 때도 플랫폼 운영자 검수 중·Marketplace 미공개였고 배포 버튼은 비활성화되어 있었습니다. **원본 PDF 전달과 배포 API의 원본 시험은 여전히 미완료**입니다.
 
+## MCP 클라이언트 지원 선언 실측
+
+2026-12-08 커밋 `6454a64`의 진단 기능을 [GitHub Actions #48081542646](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48081542646)으로 staging에 배포했습니다. 기존 MCP 테스트 Agent에서 편집기 echo를 실행하고, 이어 Playground 채팅에 합성 PDF와 `CHAT-PDF-CAPABILITY-PROBE-20261208`을 첨부해 실행했습니다. Playground 실행은 23:29:39 KST에 7.3초로 완료됐습니다. 파트너 Agent 구성은 변경하지 않았습니다.
+
+| 확인 항목 | 실측 결과 |
+| --- | --- |
+| 도구 목록·호출 | `tools/list`·`tools/call` HTTP 200 |
+| 프로토콜·선언 출처 | `2026-07-28`, `request_envelope` |
+| 파일 전송 확장 | `files_declared`, `files_upload_declared`, `files_download_declared` 모두 `false` |
+| MCP Apps UI | `ui_declared`, `ui_html_declared` 모두 `false` |
+| 추가 입력·작업 경로 | elicitation form·URL, roots 선언 모두 `false` |
+| 확인 대상 파일 필드 | `metadata_file_fields_present`, `argument_file_fields_present` 모두 `false` |
+| 채팅 PDF 결과 | 합성 입력 표식과 추출 본문 표시. 원본 PDF의 Worker 전달은 확인되지 않음 |
+
+최신 프로토콜의 호출별 선언을 읽은 결과이므로 legacy stateless 서버에서 `initialize` 정보를 잃어서 미지원으로 오판한 결과가 아닙니다. 진단 로그는 고정 이벤트와 허용한 지원 여부·버전·출처·HTTP 상태만 출력했으며 요청 원문, 인증 헤더, 사용자·파일 식별자와 경로는 기록하지 않았습니다. 파일 필드 확인은 정해 둔 키만 대상으로 하므로 플랫폼 전체의 원본 전달 기능이 없다고 확대하지 않습니다.
+
+공식 연동 안내의 `list_missing_features`에서는 사용자가 새 입력 블록을 등록하는 기능을 사용할 수 없는 것으로 안내됐습니다. 또한 이번 클라이언트 호출에는 MCP 파일 전송 확장 지원 선언이 없었으므로 서버에 파일 도구만 추가해서 원본 첨부를 받을 수 있다고 가정하지 않습니다. MCP Apps도 지원 선언이 없었으며, 사용자가 새 업로드 화면을 원하지 않으므로 Apps 업로드 UI는 추진하지 않습니다.
+
+사용자의 최신 기준은 **새 화면이나 별도 업로드 화면을 만들지 않고 채팅 첨부를 유지하며, 다른 회사의 기존 서비스에서도 API로 연동할 수 있는 형태**입니다. 회사의 기존 채팅에서 받은 PDF를 빌더 배포 API의 `files`로 전달하고 Session Workspace에서 원본을 처리하는 흐름은 별도 업로드 화면이 필요 없는 후보입니다. [공식 Endpoint 파일 첨부 규약](https://docs.be-myagent.ai/provider-guide/testing/endpoints#sessions-and-files)은 `POST /agent/v1/run`에 `filename`·`mime_type`·`data_base64`를 담은 `files` 배열을 보내도록 안내하며 API 키의 `files` 권한이 필요합니다. 다만 현재까지 이 후보의 실행은 검증하지 않았습니다. Workspace에서 Worker/R2로 원본을 보내는 외부 전송 방식과 권한도 별도로 검증해야 합니다. 사용자 채팅에서 파일을 받는 방식과 빌더 API로 전달하는 방식은 해당 회사의 기존 연동 지점에서 확인해야 합니다.
+
+릴리즈 `0.1.0`은 다시 확인했을 때도 플랫폼 운영자 검수 중이었으며 배포 버튼은 비활성화 상태였습니다. 임시 테스트 브라우저 탭은 닫았고 빌더 구성 변경은 남기지 않았습니다. 실측 후 저장소의 staging 진단 설정을 `false`로 되돌렸으며, 해당 종료 설정의 원격 재배포는 아직 수행하지 않았습니다.
+
 ## 기존 A 업로드 API의 공개 PDF 확인
 
 사용자 제공 한국소비자원 공개 PDF를 로컬에서 내려받아 기존 staging A 업로드 API로 보냈습니다. 이 확인은 빌더 첨부나 MCP 가져오기 도구를 거치지 않았습니다.
@@ -134,7 +156,7 @@ no real efficacy evidence.
 
 ## 다음 확인
 
-사용자는 별도 A 업로드 화면을 앞에 두는 방식을 선택하지 않았으며, 추출 텍스트 대안도 보류했습니다. 빌더가 원본 PDF를 먼저 받는 흐름을 유지합니다. [공식 공모전 안내](https://arena.aifactory.space/bemyagent)는 빌더에 배포한 운영 엔드포인트를 제출하도록 하며 외부 API·도구 연계를 허용합니다. Marketplace 공개 자체는 제출 필수 조건이 아닙니다.
+사용자는 새 화면·별도 A 업로드 화면을 배제하고 채팅 첨부와 타사 API 연동이 가능한 흐름을 원합니다. 추출 텍스트 대안은 계속 보류합니다. 회사의 기존 채팅에서 받은 원본을 빌더 API에 전달하는 경로도 후보로 두되, 빌더를 통한 실행과 원본 보존을 실제로 확인해야 합니다. [공식 공모전 안내](https://arena.aifactory.space/bemyagent)는 빌더에 배포한 운영 엔드포인트를 제출하도록 하며 외부 API·도구 연계를 허용합니다. Marketplace 공개 자체는 제출 필수 조건이 아닙니다.
 
 1. 플랫폼 운영자 검수 승인을 확인한 뒤 승인된 범위에서 비공개 배포하고 운영 주소를 확인합니다.
 2. 배포 API에 PDF를 첨부해 Session Workspace의 원본 복사·크기·SHA-256이 실제 원본과 같은지 확인합니다.
