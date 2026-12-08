@@ -1,0 +1,12 @@
+{
+  "schema_version": "0.1",
+  "request_id": "demo-request-001",
+  "claim_id": "claim-001",
+  "status": "insufficient",
+  "reviewed_document_ids": [],
+  "comparisons": [],
+  "citations": [],
+  "missing_information": ["광고 제품과 사용 조건 및 120시간 측정 결과를 확인할 시험보고서"],
+  "limitations": ["합성 개발 예시이며 실제 검증을 수행한 결과가 아닙니다."],
+  "errors": []
+}

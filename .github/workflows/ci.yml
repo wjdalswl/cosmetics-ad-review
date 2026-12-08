@@ -1,0 +1,30 @@
+name: Repository checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check branch naming
+        if: github.event_name == 'pull_request'
+        env:
+          PR_HEAD_REF: ${{ github.head_ref }}
+        run: |
+          node -e 'if (!/^#[1-9]\d*\/(a|b)-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(process.env.PR_HEAD_REF || "")) { console.error("브랜치 형식: #이슈번호/a-기능명 또는 #이슈번호/b-기능명"); process.exit(1); }'
+      - name: Test repository automation
+        run: node --test tests/metadata.test.cjs
+

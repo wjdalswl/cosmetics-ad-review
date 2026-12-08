@@ -1,0 +1,9 @@
+[
+  {"name":"Setting ⚙️","color":"E3DEDE","description":"프로젝트 초기 설정과 개발 환경 구성"},
+  {"name":"Feat ✨","color":"D5F1F7","description":"광고 검토·근거 검색·증빙 검증 기능 추가"},
+  {"name":"Fix 🐛","color":"FF966A","description":"오류와 잘못된 동작 수정"},
+  {"name":"Refactor 🔨","color":"FFDBCC","description":"동작을 유지하는 코드 구조 개선"},
+  {"name":"Test ✅","color":"CCFFC4","description":"테스트·골든셋·성능평가"},
+  {"name":"Docs 📃","color":"1D76DB","description":"설계·사용법·협업 문서"},
+  {"name":"CI 👷","color":"A2E1DB","description":"GitHub Actions와 자동 검사·메타데이터 설정"}
+]
