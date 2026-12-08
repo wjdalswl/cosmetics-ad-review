@@ -1,0 +1,28 @@
+{
+  "source_url": "https://image.aestura.com/upload/editor/63b8c9d6-1f0a-44ab-97d3-6110050e839a.png",
+  "sha256": "02369e7ae2c6932f2b267755ce6153c59b8a874f0bd13304526762552720e34e",
+  "width": 860,
+  "height": 9898,
+  "size_bytes": 5082441,
+  "method": "OCR 결과를 읽기 전 원본을 눈으로 대조한 12개 수치·기호. 행 안의 공백 제외·인접 숫자 경계를 검사하며 전체 인식 정확도나 문맥 연결 점수가 아니다.",
+  "checkpoints": [
+    { "text": "18시간", "minimum_occurrences": 1 },
+    { "text": "190%", "minimum_occurrences": 1 },
+    { "text": "120시간", "minimum_occurrences": 1 },
+    { "text": "2시간", "minimum_occurrences": 1 },
+    { "text": "10층", "minimum_occurrences": 1 },
+    { "text": "242%", "minimum_occurrences": 1 },
+    { "text": "356%", "minimum_occurrences": 1 },
+    { "text": "10분", "minimum_occurrences": 1 },
+    { "text": "2배*", "minimum_occurrences": 2 },
+    { "text": "32명", "minimum_occurrences": 1 },
+    { "text": "2023.02.02", "minimum_occurrences": 1 },
+    { "text": "2023.03.23", "minimum_occurrences": 1 }
+  ],
+  "manual_context_checks": [
+    "242%는 겉보습 1층, 356%는 속보습 10층과 연결되는가",
+    "190%의 캡슐/비캡슐 세정 실험 조건과 원료적 특성에 한함·ex vivo 각주가 보존되는가",
+    "보습량은 사용 직후, 손상장벽은 단 10분 만에라는 조건과 두 2배*의 사용 전 대비 각주가 보존되는가",
+    "시험기간·민감함과 건조 고민이 있는 여성 32명 대상·인체적용시험이라는 조건이 보존되는가"
+  ]
+}
