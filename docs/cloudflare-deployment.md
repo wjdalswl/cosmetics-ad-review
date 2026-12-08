@@ -91,6 +91,22 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 작은 PDF 한 개의 성공은 최대 40MiB 업로드·동시 요청·대량 정리 성능 검증과 다릅니다. 실제 빌더의 인증 헤더·도구 호출·결과 표시는 [빌더 체크리스트](../builder/README.md)에서 별도로 확인합니다.
 
+## 일시적인 MCP 클라이언트 기능 진단
+
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 초기 선언 관찰은 커밋 `68faf43`의 [종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)로 마쳤고, 아래 파일 확장 시험에서 다시 켰습니다. 커밋 `96cf598`의 [종료 배포 #48085667240](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48085667240)를 완료해 원격 staging의 진단·파일 시험 두 플래그를 모두 껐습니다. 원격 discovery의 파일 확장과 도구 목록의 `probe_pdf_original`이 사라지고 `echo`가 정상 동작하는지 확인했습니다. 빌더 리소스도 echo 1개로 갱신하고 기존 테스트 Agent의 복원 후 실행까지 확인했습니다. 로컬·production의 기본값도 꺼짐입니다.
+
+로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
+
+legacy 클라이언트는 `initialize`와 실제 `tools/call`을 구분해서 관찰합니다. 현재 legacy stateless 서버는 호출마다 새로 생성되므로 `absent_on_request`는 지원하지 않는다는 뜻이 아니라 그 호출에 선언이 없다는 뜻입니다. 최신 프로토콜은 요청별 `_meta`의 선언을 확인합니다. 파일 관련 필드 진단은 정해 둔 키의 존재만 확인하므로 `false`만으로 모든 파일 전달 경로가 없다고 단정하지 않습니다.
+
+2026-12-08 커밋 `6454a64`를 [GitHub Actions #48081542646](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48081542646)으로 staging에 배포한 뒤 기존 MCP 테스트 Agent의 편집기 echo와 Playground 합성 PDF 첨부를 실행했습니다. `tools/list`·`tools/call`은 HTTP 200이었고, `2026-07-28` 프로토콜의 `request_envelope`에서 지원 선언을 확인했습니다. 이 방식에는 별도 `initialize` 관찰이 필요하지 않았습니다.
+
+초기 실측 요청은 파일 전송 확장·MCP Apps HTML UI·elicitation·roots를 선언하지 않았습니다. 당시 서버도 파일 확장을 광고하지 않았으므로 그 결과만으로 클라이언트 미지원을 판단할 수 없습니다. PDF 추출 본문 표시 역시 원본 전송 성공을 뜻하지 않습니다.
+
+이후 `6ce992e`를 [적극 시험 배포 #48084301581](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48084301581)로 배포해 inline 8KiB 광고와 `x-mcp-file` 도구를 제공했습니다. 원격 직접 호출은 합성 원본 1,997 bytes와 일치했지만, 빌더 Playground의 실제 대조 호출은 HTTP 200·`not_received`·0 bytes였습니다. 빌더의 `server/discover` 호출도 확인했습니다. [적극 시험 결과와 한계](../builder/partner-setup.md#파일-확장-광고-후-원본-전달-적극-시험)를 참고하며, 이를 플랫폼 전체 또는 대용량 외부 업로드의 미지원으로 확대하지 않습니다.
+
+MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전송 테스트의 조건이며 전송 성공 자체가 아닙니다. [MCP Apps 명세](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 참고합니다.
+
 ## 공모전 제출 버전 운영
 
 공모전 제출 주소는 Cloudflare의 MCP 주소가 아니라 **빌더에 배포한 에이전트의 운영 엔드포인트**입니다. 제출용 빌더는 production에, 개발용 빌더는 staging에 연결합니다. 테스트 환경 배포만으로 작품 제출이 완료되지 않습니다.
@@ -99,7 +115,9 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 증빙은 7일 후 만료되므로 오늘 올린 임시 파일 ID를 심사용 고정 입력으로 사용하지 않습니다. 심사 시 새 PDF를 업로드해 검토할 수 있어야 합니다.
 
-## 현재 확인한 상태 (2026-12-08)
+## 최초 Actions 배포 확인 (2026-12-08)
+
+아래는 최초 Actions 배포 기록입니다. 이후 파일 전달 조사 배포와 시험 종료 설정의 재배포 여부는 위 진단 절차에서 따로 관리합니다.
 
 | 항목 | 확인한 값 |
 | --- | --- |
@@ -136,3 +154,26 @@ B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 
 - [Worker secret 설정](https://developers.cloudflare.com/workers/configuration/secrets/)
 - [GitHub Actions 배포 인증](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
 - [R2 시작하기](https://developers.cloudflare.com/r2/get-started/)
+
+
+### 별도 HTTP 파일 업로드 시험 설정
+
+`MCP_FILE_UPLOAD_PROBE`는 파일 확장의 out-of-band 업로드 지원을 확인하는 임시 시험 플래그입니다. 기본 동작은 꺼짐이며 production에는 설정하지 않습니다. 시험할 때만 staging에서 이 값과 `MCP_CAPABILITY_DIAGNOSTICS`를 켜고, 기존 `MCP_FILE_EXTENSION_PROBE`는 끕니다. 현재 저장소에서는 세 플래그를 모두 `false`로 되돌렸습니다. 종료 후 플래그를 끈 커밋을 실제 staging에 다시 배포하고 빌더 리소스·테스트 Agent를 echo로 복원합니다.
+
+별도 자격 증명이나 버킷은 추가하지 않습니다. 같은 Worker의 보호된 PUT 경로에 지정 합성 파일만 보내며, R2의 `mcp-upload-probe/` 아래에는 원본 대신 짧은 수신 확인 기록만 남깁니다. 기존 시간별 정리 작업이 만료 기록도 삭제합니다. [프로토콜·토큰·결과 규약](../src/mcp/README.md#별도-http-업로드-시험)을 참고하세요.
+
+종료 배포 [#48090707127](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48090707127)(`9b6320e`)에서 세 플래그가 모두 꺼진 staging과 echo 복원을 확인했습니다. [직접 호출과 빌더 호출을 구분한 실측 결과](../builder/partner-setup.md#별도-http-업로드-확장-실측)를 참고하세요.
+
+
+## 채팅 내부 MCP Apps 화면 시험
+
+`MCP_APPS_UI_PROBE`는 빌더가 채팅 내부 HTML 리소스를 표시하는지 확인하는 임시 플래그입니다. 기본값은 꺼짐이며 production에는 설정하지 않습니다. staging 시험 중에는 이 값과 `MCP_CAPABILITY_DIAGNOSTICS`만 켜고 파일 전송 시험 두 플래그는 끕니다. 별도 업로드 화면이 아닌 채팅 안의 파일 선택 UI를 시험하며, 파일 업로드는 구현하지 않습니다.
+
+`mcp_apps_ui_probe`의 고정 단계(`tool_called`, `resource_read`)만 관찰합니다. 직접 원격 리소스 조회와 빌더의 조회를 시간대로 구분하고, 실제 채팅에 화면이 나타나는지 확인합니다. 종료 후 모든 시험 플래그를 끈 커밋을 staging에 다시 배포하고 빌더의 리소스·테스트 Agent를 echo로 복원합니다.
+
+2026-12-09 `82e5163`의 [시험 배포 #48094389039](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48094389039)에서 직접 리소스 제공은 성공했지만, 빌더 Playground는 도구 호출 후 UI 리소스를 조회하거나 표시하지 않았습니다. `6e3e8a3`의 [종료 배포 #48095132428](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48095132428)로 네 플래그를 모두 껐고 원격·빌더 echo 실행 복원을 확인했습니다. 자세한 범위는 [실측 기록](../builder/partner-setup.md#채팅-내부-mcp-apps-선택창-실측)에 남겼습니다.
+
+
+## 이미지 원본 전달 시험 종료
+
+2026-12-09 `6171de9`의 [시험 배포 #48100633837](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48100633837)에서 기존 inline 파일 플래그로 PNG 전용 도구를 추가했습니다. 직접 수신은 245 bytes 원본 일치였지만 실제 빌더 채팅은 이미지를 해석하면서도 MCP에 원본·주소를 전달하지 않았습니다. `1b5deae`의 [종료 배포 #48101626362](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48101626362)로 네 플래그를 모두 껐고 원격·빌더 echo 실행과 기존 설정 복원을 확인했습니다. [실측 기록](../builder/partner-setup.md#이미지-원본-전달-실측)을 참고합니다.
