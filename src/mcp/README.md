@@ -1,5 +1,90 @@
-# MCP 통합
+# MCP 최소 연결
 
-통합·배포 담당: A.
+담당: A. 기존 Cloudflare Worker의 `/mcp`에서 입력 문구를 그대로 반환하는 `echo` 도구를 제공합니다. 광고 검토·규정 검색·증빙 검증은 아직 연결하지 않았습니다. 실제 Cloudflare 배포와 Be My Agent 연결도 후속 작업입니다.
 
-A·B는 자기 기능의 공개 인터페이스와 연결 테스트를 구현합니다. 이 폴더에서 공통 MCP 서버에 도구를 등록하고 빌더에 연결합니다. 실제 도구명·인증·업로드 전달 방식은 구현 단계에서 계약에 반영합니다. 현재 배포된 서버 코드는 이 저장소에 없습니다.
+## 연결 정보
+
+| 항목 | 값 |
+| --- | --- |
+| 로컬 주소 | `http://127.0.0.1:8787/mcp` |
+| 전송 방식 | Streamable HTTP, 요청별 독립 처리(stateless) |
+| 인증 | `Authorization: Bearer <MCP_API_KEY>` |
+| 테스트 도구 | `echo` |
+| 입력 | `{"text":"연결 확인"}` |
+| 성공 결과 | 입력을 보존한 `content`와 `structuredContent.text` |
+
+`@modelcontextprotocol/server`의 `createMcpHandler`를 사용합니다. 아래 예시는 MCP `2025-11-25` 초기 연결 순서를 따릅니다. 세션 ID를 발급하거나 저장하지 않으므로 뒤이은 호출에 `Mcp-Session-Id`는 필요하지 않습니다. 응답은 SSE(`text/event-stream`)로 올 수 있습니다.
+
+`MCP_API_KEY`는 32~512자의 공백 없는 별도 비밀 값입니다. PDF 업로드용 `UPLOAD_API_KEY`, 신청별 증빙 조회용 `access_token`과 용도가 다릅니다. 세 값을 서로 바꿔 사용하지 않습니다. 원문·비밀 값은 Git, 프롬프트, 브라우저 코드나 로그에 넣지 않습니다.
+
+## 로컬에서 호출하기
+
+1. 저장소 루트에서 Node.js 22.12 이상으로 `npm ci`를 실행합니다.
+2. `.env.example`을 `.dev.vars`로 복사하고 `MCP_API_KEY`를 설정합니다. 파일 업로드도 시험할 때는 `UPLOAD_API_KEY`를 별도로 설정합니다.
+3. `npm run dev -- --ip 127.0.0.1 --port 8787`로 실행합니다. 로컬 Wrangler와 로컬 R2를 사용하며 원격 배포는 하지 않습니다.
+4. 다른 터미널에서 아래를 실행합니다. `read`에서 `.dev.vars`에 넣은 MCP 키를 입력하고 Enter를 누릅니다. 입력값은 화면에 표시되지 않습니다.
+
+```bash
+read -rs MCP_API_KEY
+
+mcp() {
+  curl --silent --show-error --no-buffer --include \
+    http://127.0.0.1:8787/mcp \
+    -H "Authorization: Bearer $MCP_API_KEY" \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json, text/event-stream' \
+    -H 'MCP-Protocol-Version: 2025-11-25' \
+    --data-binary "$1"
+}
+
+# 1. 초기 연결: 서버 정보와 tools capability를 확인합니다.
+mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"local-check","version":"1.0.0"}}}'
+
+# 2. 초기화 완료 알림: 응답 본문 없이 수락합니다.
+mcp '{"jsonrpc":"2.0","method":"notifications/initialized"}'
+
+# 3. 도구 목록: echo와 필수 text 입력을 확인합니다.
+mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+
+# 4. 도구 호출: 입력한 문구가 그대로 반환됩니다.
+mcp '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"echo","arguments":{"text":"120시간 보습 — 연결 테스트"}}}'
+
+unset MCP_API_KEY
+unset -f mcp
+```
+
+SSE 응답에서는 `data:` 다음 JSON을 확인합니다. 정상 호출의 `result`에는 다음 내용이 들어갑니다.
+
+```json
+{
+  "content": [{ "type": "text", "text": "120시간 보습 — 연결 테스트" }],
+  "structuredContent": { "text": "120시간 보습 — 연결 테스트" }
+}
+```
+
+이 결과는 **통신 확인용 원문 반환**이며 광고 문구가 적합하다는 판정이 아닙니다. 입력의 앞뒤 공백·줄바꿈·숫자를 바꾸지 않습니다.
+
+## 입력과 오류
+
+- `text`는 필수 문자열이며, 공백만 있는 값·빈 값·2,000자 초과 값은 거부합니다. 길이는 JavaScript 문자열 길이(UTF-16 코드 단위)를 기준으로 합니다.
+- `text` 외의 필드는 허용하지 않습니다. JSON 요청 본문은 최대 32 KiB입니다.
+- 인증이 없거나 키가 다르면 도구 호출 전에 거부합니다. 키를 설정하지 않은 서버도 요청을 허용하지 않습니다.
+- `Origin`이 없는 서버 간 요청을 허용합니다. `Origin`이 있으면 요청 주소의 origin과 정확히 같아야 합니다. 다른 사이트의 브라우저 요청을 위한 CORS나 OAuth는 현재 구현 범위가 아닙니다.
+
+예를 들어 `tools/call`의 `arguments`를 `{}`, `{"text":123}`, `{"text":"   "}`로 보내면 HTTP 200이어도 `result.isError: true`와 오류 설명이 반환됩니다. 정상 결과에는 `structuredContent.text`가 있으므로 HTTP 상태만으로 성공을 판단하지 않습니다. 알 수 없는 도구나 잘못된 JSON은 JSON-RPC `error`로 반환됩니다.
+
+전체 로컬 검사는 저장소 루트에서 `npm run check`로 실행합니다. 운영 배포 없이 타입·테스트·번들을 확인하는 명령입니다.
+
+## 다음 연결 단계
+
+1. Be My Agent가 Streamable HTTP와 비밀 헤더 설정을 지원하는지 확인합니다.
+2. Worker 배포 주소와 `MCP_API_KEY`를 준비하고, 빌더의 서버 연결 설정에 URL과 인증 헤더를 넣습니다. 프롬프트에 키를 넣지 않습니다.
+3. 빌더에서 `echo`를 찾고, 입력 → 도구 호출 → 결과 표시를 확인합니다.
+4. 이 연결이 확인되면 실제 광고 처리 도구를 등록합니다. A→B 요청 형식은 [공통 계약](../../docs/api-contract.md)을 사용합니다.
+
+빌더의 인증 방식이 현재 방식과 다르면 연결 단계에서 조정합니다. 이 문서만으로 원격 배포·빌더 호환성이 확인된 것은 아닙니다.
+
+## 구현 참고
+
+- [Cloudflare 공식 최소 MCP 예제](https://github.com/cloudflare/agents/tree/main/examples/mcp-server)
+- [MCP HTTP 전송 규격](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports)
