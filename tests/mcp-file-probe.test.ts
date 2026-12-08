@@ -53,7 +53,7 @@ describe('synthetic inline MCP file probe', () => {
     expect(log.mock.calls[0][0]).toBe('mcp_client_capability_probe');
     expect(JSON.parse(log.mock.calls[0][1])).toMatchObject({ phase: 'server/discover', source: 'request_envelope' });
     const listed = await json(await worker.fetch(request('tools/list'), bindings));
-    expect(listed.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['echo', 'probe_pdf_original']);
+    expect(listed.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['echo', 'probe_pdf_original', 'probe_png_original']);
     const schema = listed.result.tools[1].inputSchema;
     expect(schema.required).toEqual(['file']);
     expect(schema.properties.file).toMatchObject({

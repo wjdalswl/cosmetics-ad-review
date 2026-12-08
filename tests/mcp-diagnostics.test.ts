@@ -86,6 +86,23 @@ describe('opt-in MCP capability diagnostics', () => {
     expect(JSON.stringify(log.spy.mock.calls)).not.toContain(marker);
   });
 
+  it.each(['image', 'images', 'image_url', 'data', 'url'])('observes candidate %s fields without logging their names or values', async field => {
+    const log = capture();
+    const response = await worker.fetch(rpc('tools/call', {
+      name: 'echo', arguments: { text: 'hello', [field]: marker },
+      _meta: {
+        'io.modelcontextprotocol/protocolVersion': modern,
+        'io.modelcontextprotocol/clientCapabilities': {},
+        [field]: marker,
+      },
+    }, modern), bindings);
+    expect(response.status).toBe(200);
+    await response.text();
+    expect(log.observation()).toMatchObject({ metadata_file_fields_present: true, argument_file_fields_present: true });
+    expect(JSON.stringify(log.spy.mock.calls)).not.toContain(marker);
+    expect(Object.keys(log.observation())).not.toContain(field);
+  });
+
   it('does not mistake a legacy stateless tool call for an unsupported client', async () => {
     const log = capture();
     const response = await worker.fetch(rpc('tools/call', { name: 'echo', arguments: { text: marker } }), bindings);

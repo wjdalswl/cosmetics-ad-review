@@ -2,7 +2,7 @@ import { CLIENT_CAPABILITIES_META_KEY, isJsonContentType, PROTOCOL_VERSION_META_
 
 export const MAX_MCP_REQUEST_BYTES = 32 * 1024;
 const PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25', '2026-07-28']);
-const FILE_FIELDS = ['file', 'files', 'attachments', 'file_id', 'file_ids', 'file_url', 'file_path'];
+const FILE_FIELDS = ['file', 'files', 'attachments', 'file_id', 'file_ids', 'file_url', 'file_path', 'image', 'images', 'image_url', 'data', 'url'];
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

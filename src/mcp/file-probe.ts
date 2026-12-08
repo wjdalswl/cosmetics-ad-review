@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { registerImageProbe } from './image-probe';
 
 export const FILE_PROBE_MAX_BYTES = 8 * 1024;
 const EXPECTED_BYTES = 1997;
@@ -64,4 +65,5 @@ export function registerFileProbe(server: McpServer): void {
     }
     return result(size === EXPECTED_BYTES && hash === EXPECTED_SHA256 ? 'matched' : 'content_mismatch', size);
   });
+  registerImageProbe(server);
 }

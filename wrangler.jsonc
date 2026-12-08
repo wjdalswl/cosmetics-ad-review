@@ -38,8 +38,8 @@
       ],
       "vars": {
         "EVIDENCE_RETENTION_DAYS": "7",
-        "MCP_CAPABILITY_DIAGNOSTICS": "false",
-        "MCP_FILE_EXTENSION_PROBE": "false",
+        "MCP_CAPABILITY_DIAGNOSTICS": "true",
+        "MCP_FILE_EXTENSION_PROBE": "true",
         "MCP_FILE_UPLOAD_PROBE": "false",
         "MCP_APPS_UI_PROBE": "false"
       }

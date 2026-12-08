@@ -1,2 +1,3 @@
 # Preserve the synthetic PDF bytes used by the original-file hash probe.
 tests/fixtures/mcp-original-probe.pdf binary
+tests/fixtures/mcp-original-probe.png binary
