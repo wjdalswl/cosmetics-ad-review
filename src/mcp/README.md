@@ -1,6 +1,6 @@
 # MCP 최소 연결
 
-담당: A. 기존 Cloudflare Worker의 `/mcp`에서 입력 문구를 그대로 반환하는 `echo` 도구를 제공합니다. 광고 검토·규정 검색·증빙 검증은 아직 연결하지 않았습니다. 실제 Cloudflare 배포와 Be My Agent 연결도 후속 작업입니다.
+담당: A. 기존 Cloudflare Worker의 `/mcp`에서 입력 문구를 그대로 반환하는 `echo` 도구를 제공합니다. 광고 검토·규정 검색·증빙 검증은 아직 연결하지 않았습니다. Cloudflare 테스트 환경의 원격 호출을 확인했습니다. Be My Agent 연결과 실서버 배포는 후속 작업입니다.
 
 ## 연결 정보
 
@@ -78,7 +78,7 @@ SSE 응답에서는 `data:` 다음 JSON을 확인합니다. 정상 호출의 `re
 ## 다음 연결 단계
 
 1. Be My Agent가 Streamable HTTP와 비밀 헤더 설정을 지원하는지 확인합니다.
-2. Worker 배포 주소와 `MCP_API_KEY`를 준비하고, 빌더의 서버 연결 설정에 URL과 인증 헤더를 넣습니다. 프롬프트에 키를 넣지 않습니다.
+2. [Cloudflare 배포 절차](../../docs/cloudflare-deployment.md)에 따라 Worker 배포 주소와 `MCP_API_KEY`를 준비하고, 빌더의 서버 연결 설정에 URL과 인증 헤더를 넣습니다. 프롬프트에 키를 넣지 않습니다.
 3. 빌더에서 `echo`를 찾고, 입력 → 도구 호출 → 결과 표시를 확인합니다.
 4. 이 연결이 확인되면 실제 광고 처리 도구를 등록합니다. A→B 요청 형식은 [공통 계약](../../docs/api-contract.md)을 사용합니다.
 

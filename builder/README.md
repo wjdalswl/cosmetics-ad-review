@@ -8,7 +8,7 @@
 
 Worker의 `/mcp`에 `echo` 테스트 도구를 구현했습니다. `{"text":"연결 확인"}`을 보내면 동일한 문구가 돌아옵니다. 광고 검토 결과를 생성하는 도구는 아닙니다. [로컬 호출 방법과 오류 규칙](../src/mcp/README.md)을 참고하세요.
 
-실제 빌더 연결과 Cloudflare 배포는 아직 수행하지 않았습니다. 다음 작업에서 아래 항목을 확인합니다.
+Cloudflare 테스트 서버 배포와 원격 MCP 호출은 확인했습니다. [환경별 주소와 배포 상태](../docs/cloudflare-deployment.md)를 참고하세요. 실제 빌더 연결은 아직 수행하지 않았으며 아래 항목을 확인합니다.
 
 - [ ] 빌더의 Streamable HTTP와 비밀 인증 헤더 지원 여부 확인
 - [ ] 배포된 `/mcp` 주소와 `Authorization: Bearer <MCP_API_KEY>` 연결 설정
