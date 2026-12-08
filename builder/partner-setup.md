@@ -230,7 +230,7 @@ Trial에는 원본 파일 7일 보관이 안내돼 있습니다. 이는 플랫�
 | --- | --- |
 | 로컬 구현 | 제품 156개·메타데이터 14개·3개 환경 dry-run 빌드 통과. 독립 리뷰에서 실제 HTML script 파싱·handshake·파일명/크기 로컬 표시 및 비전송 확인 |
 | 원격 직접 대조 | 도구 메타데이터·리소스 목록·읽기·호출 모두 HTTP 200. `text/html;profile=mcp-app`, 4,061 bytes HTML과 파일 선택 input 확인 |
-| 빌더 준비 | 기존 인증을 유지해 MCP 리소스를 다시 저장하고, 시험 Agent의 연결을 다시 선택해 `probe_inline_file_ui`만 지정 |
+| 빌더 준비 | 기존 인증을 유지해 MCP 리소스를 다시 저장하고, 시험 Agent의 연결을 다시 선택해 `probe_inline_file_ui`를 호출하도록 지정 |
 | Playground 00:32:55 KST·13.6초 | `tools/call` HTTP 200, `mcp_apps_ui_probe`의 `tool_called` 관찰. `resource_read`는 관찰되지 않음 |
 | 실제 화면 | 텍스트 응답만 표시. 선택창 없음, 화면 DOM iframe 0개. `ui_declared`·`ui_html_declared` 모두 false |
 
@@ -238,4 +238,4 @@ Trial에는 원본 파일 7일 보관이 안내돼 있습니다. 이는 플랫�
 
 같은 채팅 안에 첨부창을 넣으려면 채팅 클라이언트의 화면 확장 지원이 필요합니다. 현재 확인한 ChatInput·ChatOutput 설정에는 사용자 지정 업로드 URL이나 HTML/iframe 렌더러가 없습니다. 서버가 파일을 받을 수 있다는 사실만으로 빌더 채팅에 첨부창을 추가할 수 있는 것은 아닙니다. 임의 HTML 실행·CSP 우회는 시도하지 않았습니다.
 
-시험 플래그를 모두 false로 되돌렸으며, staging 종료 배포와 기존 echo 리소스·시험 Agent 복원을 진행합니다. 최종 파트너 구성은 변경하지 않았습니다.
+시험 플래그를 모두 false로 되돌린 `6e3e8a3`의 [종료 배포 #48095132428](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48095132428)가 성공했습니다. 원격에서 시험 도구·UI 리소스가 사라지고 echo가 정상인지 확인했습니다. 빌더 리소스와 편집기 도구 목록을 다시 읽어 echo 1개로 갱신하고 원래 지시문을 저장·재조회했습니다. 실제 실행에서도 `Actions 재배포 확인 / echo-CD-48047519831` 원문 반환을 확인했습니다(Agent 3.2초, MCP 332ms). 로그 관찰과 임시 탭을 종료했고 최종 파트너 구성은 변경하지 않았습니다.

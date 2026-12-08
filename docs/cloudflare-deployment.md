@@ -170,3 +170,5 @@ B의 PDF 페이지 추출 PR #19는 배포 대상 커밋에 포함되어 있고 
 `MCP_APPS_UI_PROBE`는 빌더가 채팅 내부 HTML 리소스를 표시하는지 확인하는 임시 플래그입니다. 기본값은 꺼짐이며 production에는 설정하지 않습니다. staging 시험 중에는 이 값과 `MCP_CAPABILITY_DIAGNOSTICS`만 켜고 파일 전송 시험 두 플래그는 끕니다. 별도 업로드 화면이 아닌 채팅 안의 파일 선택 UI를 시험하며, 파일 업로드는 구현하지 않습니다.
 
 `mcp_apps_ui_probe`의 고정 단계(`tool_called`, `resource_read`)만 관찰합니다. 직접 원격 리소스 조회와 빌더의 조회를 시간대로 구분하고, 실제 채팅에 화면이 나타나는지 확인합니다. 종료 후 모든 시험 플래그를 끈 커밋을 staging에 다시 배포하고 빌더의 리소스·테스트 Agent를 echo로 복원합니다.
+
+2026-12-09 `82e5163`의 [시험 배포 #48094389039](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48094389039)에서 직접 리소스 제공은 성공했지만, 빌더 Playground는 도구 호출 후 UI 리소스를 조회하거나 표시하지 않았습니다. `6e3e8a3`의 [종료 배포 #48095132428](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48095132428)로 네 플래그를 모두 껐고 원격·빌더 echo 실행 복원을 확인했습니다. 자세한 범위는 [실측 기록](../builder/partner-setup.md#채팅-내부-mcp-apps-선택창-실측)에 남겼습니다.
