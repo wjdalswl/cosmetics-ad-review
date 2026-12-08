@@ -92,6 +92,16 @@ git switch -c '#12/a-claim-extraction'
 
 `main`은 함께 사용하는 통합 기준입니다. 새 작업은 최신 `main`에서 이슈별 브랜치로 시작하고, 필요한 검증과 상대방 리뷰를 거쳐 PR로 합칩니다. 공통 작업도 실제 진행하는 담당자의 a/b 접두사를 사용합니다. 기존 브랜치와 커밋 이력은 이 규칙에 맞추려고 재작성하지 않습니다.
 
+### 병합 후 정리
+
+- 저장소의 **Automatically delete head branches** 설정으로 병합된 원격 작업 브랜치를 자동 삭제합니다. 로컬 브랜치는 별도로 정리합니다.
+- 이슈 작업 전체를 완료한 PR 본문에는 `Closes #실제이슈번호`를 넣습니다. 기본 브랜치 `main`에 병합되면 GitHub가 연결된 이슈를 자동 종료합니다.
+- 예를 들어 `Closes #12`는 이슈 12번을 종료 대상으로 연결합니다. 여러 이슈를 완료하면 각 이슈마다 종료 문구를 적습니다.
+- 일부 작업만 완료했다면 `관련 이슈: #12`로 참조만 남깁니다. 브랜치에 이슈 번호가 있다는 이유만으로 이슈를 종료하지 않습니다.
+- PR을 병합하지 않고 닫는 경우에는 이슈를 자동 종료하지 않습니다.
+
+GitHub 안내: [브랜치 자동 삭제](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches), [PR과 이슈 연결](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+
 ## 담당자와 라벨 지정
 
 새 이슈·PR의 담당자는 다음 순서로 정합니다.
