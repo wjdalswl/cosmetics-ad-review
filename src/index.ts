@@ -1,5 +1,5 @@
 import {
-  EvidenceStorageError, readEvidenceFile, requireUuid, retentionDays, secretMatches, uploadEvidenceFiles,
+  deleteExpiredEvidence, EvidenceStorageError, readEvidenceFile, requireUuid, retentionDays, secretMatches, uploadEvidenceFiles,
 } from './shared/storage/evidence';
 
 export interface Env {
@@ -62,6 +62,16 @@ async function uploadedFiles(request: Request): Promise<File[]> {
 }
 
 export default {
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    try {
+      const result = await deleteExpiredEvidence(env.EVIDENCE_BUCKET, new Date(controller.scheduledTime));
+      if (result.skipped > 0) console.warn('EVIDENCE_CLEANUP_SKIPPED', result.skipped);
+    } catch {
+      // Keep source text, IDs, tokens and raw storage errors out of logs.
+      console.error('EVIDENCE_CLEANUP_FAILED');
+      throw new Error('EVIDENCE_CLEANUP_FAILED');
+    }
+  },
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const path = new URL(request.url).pathname;

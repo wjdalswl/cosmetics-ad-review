@@ -68,10 +68,14 @@ for (const fileId of request.evidence_file_ids) {
 
 ## 보관과 삭제
 
-개발 기본값은 7일이며 1~30일 범위에서 설정합니다. 운영 보관 기간은 아직 확정 정책이 아니므로 배포 전에 정해야 합니다. 보관 기간이 끝나면 조회 함수가 즉시 접근을 거부합니다.
+기본 보관 기간은 7일이며 `EVIDENCE_RETENTION_DAYS`로 1~30일 범위에서 설정합니다. 업로드할 때 계산한 동일한 만료 시각을 manifest 본문과 각 PDF·manifest의 R2 메타데이터에 기록합니다. 설정을 나중에 바꾸더라도 이미 접수한 파일의 만료 시각은 바뀌지 않습니다.
 
-물리 삭제를 위해 R2 버킷에 `evidence/` 접두사의 **생성 후 30일 삭제 lifecycle**을 별도로 설정해야 합니다. 이는 설정 가능한 최대 보관 기간을 덮는 정리용 정책입니다. 기본 7일의 조회 만료와 동일한 시점의 물리 삭제를 뜻하지 않으며, lifecycle 처리는 비동기입니다. 정리 정책은 R2 설정이며 소스 코드 추가만으로 원격 버킷에 적용되지 않습니다.
+- **조회:** 만료 시각부터 접근을 차단합니다. 삭제 전에는 `410`, 정리 후 신청 또는 파일이 없으면 `404`를 반환합니다.
+- **물리 삭제:** Worker의 Cron Trigger(`0 * * * *`, 매시간 정각)가 저장된 만료 시각을 확인해 만료된 PDF와 manifest를 삭제합니다. 정상 실행 시 만료 후 다음 정리 작업에서 삭제되므로 조회 차단과 물리 삭제가 정확히 같은 순간에 일어나지는 않습니다.
+- **실패 처리:** 업로드 중 실패해 manifest 없이 남은 PDF도 자체 만료 정보로 정리합니다. 삭제 실패는 기록하고 남은 객체는 다음 정리 작업에서 다시 시도합니다. 만료 정보가 없거나 잘못된 객체는 임의로 삭제하지 않습니다.
 
-이 구현의 로컬·모의 저장소 테스트와 실제 R2 배포·연결 검증은 구분합니다. 실제 R2 자격 증명·버킷·삭제 정책 및 빌더 파일 첨부 연결은 배포 단계에서 확인해야 합니다.
+조회와 삭제가 같은 만료 시각을 사용하므로 별도 30일 lifecycle 정책은 필요하지 않습니다. 이 정책은 새 업로드부터 적용되며, 만료 메타데이터가 없는 과거 객체가 있다면 별도 이관·정리가 필요합니다. 현재 운영 배포 전이므로 이관 대상은 없습니다.
 
-설정 근거: [Cloudflare R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/), [R2 lifecycle](https://developers.cloudflare.com/r2/buckets/object-lifecycles/).
+Cron 설정은 [wrangler.jsonc](../wrangler.jsonc)에 포함되어 있습니다. Worker를 배포하면 함께 등록되며, 원격 버킷에 대한 실제 실행은 배포 후 시작됩니다. 배포 단계에서 R2 바인딩·Cron 등록 및 실행 결과를 확인해야 합니다. 로컬·모의 저장소 검증과 실제 R2 배포·빌더 연결 검증은 구분합니다.
+
+설정 근거: [Cloudflare R2 Workers API](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/), [Workers Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/).

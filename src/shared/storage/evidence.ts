@@ -120,6 +120,7 @@ export async function uploadEvidenceFiles(
       attemptedKeys.push(key);
       const written = await bucket.put(key, files[index], {
         httpMetadata: { contentType: 'application/pdf', cacheControl: 'private, no-store' },
+        customMetadata: { expiresAt },
       });
       if (written === null) throw new Error('PDF write was not committed');
     }
@@ -127,13 +128,14 @@ export async function uploadEvidenceFiles(
     attemptedKeys.push(key);
     const committed = await bucket.put(key, JSON.stringify(manifest), {
       httpMetadata: { contentType: 'application/json', cacheControl: 'private, no-store' },
+      customMetadata: { expiresAt },
     });
     if (committed === null) throw new Error('Manifest write was not committed');
   } catch {
     try {
       await bucket.delete(attemptedKeys);
     } catch {
-      // No source text, credentials, token or file names in logs. Lifecycle is the fallback.
+      // The scheduled cleanup also removes unpublished PDFs using their stored expiry.
       console.error('EVIDENCE_ROLLBACK_FAILED');
     }
     throw new EvidenceStorageError('STORAGE_WRITE_FAILED', 503, '파일 저장에 실패했습니다. 다시 제출해 주세요.');
@@ -142,6 +144,61 @@ export async function uploadEvidenceFiles(
     request_id: requestId, evidence_file_ids: metadata.map(file => file.file_id),
     files: metadata, expires_at: expiresAt, access_token: accessToken,
   };
+}
+
+export interface EvidenceCleanupResult {
+  scanned: number;
+  deleted: number;
+  skipped: number;
+}
+
+function isEvidenceObjectKey(key: string): boolean {
+  const parts = key.split('/');
+  return parts.length === 3 && parts[0] === 'evidence' && UUID_V4.test(parts[1]) &&
+    (parts[2] === 'manifest.json' ||
+      (parts[2].endsWith('.pdf') && UUID_V4.test(parts[2].slice(0, -4))));
+}
+
+/** Delete only this service's objects, at their immutable upload-time expiry. */
+export async function deleteExpiredEvidence(
+  bucket: R2Bucket,
+  now: Date = new Date(),
+): Promise<EvidenceCleanupResult> {
+  const cutoff = now.getTime();
+  if (!Number.isFinite(cutoff)) {
+    throw new EvidenceStorageError('INVALID_CLEANUP_TIME', 503, '정리 기준 시각을 확인해 주세요.');
+  }
+  const result: EvidenceCleanupResult = { scanned: 0, deleted: 0, skipped: 0 };
+  let cursor: string | undefined;
+  try {
+    do {
+      const page = await bucket.list({ prefix: 'evidence/', limit: 1000, cursor, include: ['customMetadata'] });
+      const expiredKeys: string[] = [];
+      for (const object of page.objects) {
+        result.scanned++;
+        const expiresAt = object.customMetadata?.expiresAt;
+        const expiry = expiresAt === undefined ? Number.NaN : Date.parse(expiresAt);
+        // Do not guess a deadline for old/manual/corrupt objects or delete unrelated keys.
+        if (!isEvidenceObjectKey(object.key) || !Number.isFinite(expiry) ||
+            new Date(expiry).toISOString() !== expiresAt) {
+          result.skipped++;
+          continue;
+        }
+        if (expiry <= cutoff) expiredKeys.push(object.key);
+      }
+      if (expiredKeys.length > 0) {
+        await bucket.delete(expiredKeys);
+        result.deleted += expiredKeys.length;
+      }
+      if (!page.truncated) break;
+      if (!page.cursor || page.cursor === cursor) throw new Error('Invalid cleanup cursor');
+      cursor = page.cursor;
+    } while (true);
+    return result;
+  } catch {
+    // Retained objects are retried by the next scheduled scan, including ambiguous deletes.
+    throw new EvidenceStorageError('STORAGE_CLEANUP_FAILED', 503, '만료된 증빙파일 정리에 실패했습니다.');
+  }
 }
 
 function isManifest(value: unknown, requestId: string): value is Manifest {
