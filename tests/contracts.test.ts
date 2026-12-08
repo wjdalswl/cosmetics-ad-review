@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import searchExample from '../src/shared/contracts/regulation-search-request.example.json';
+import evidenceExample from '../src/shared/contracts/evidence-request.example.json';
 import {
   ContractValidationError,
   validateEvidenceVerificationRequest,
@@ -6,11 +8,13 @@ import {
 } from '../src/shared/contracts/types';
 
 const requestId = '550e8400-e29b-41d4-a716-446655440000';
+const claimId = 'b58c41e2-9ea1-4c28-88af-2aebc95c8f61';
 const fileId = 'f73e832d-6e71-4a92-8c9e-1f97d59b83a0';
 
 function searchRequest() {
   return {
     request_id: requestId,
+    claim_id: claimId,
     claim_text: '120시간 보습',
     product: { name: '합성 예시 크림', type: 'skin_care', functional_types: ['non_functional'] },
   };
@@ -20,6 +24,7 @@ describe('A → B 공통 요청 계약', () => {
   it('일반 화장품 요청을 검증하고 입력을 변경하지 않고 정규화한다', () => {
     const input = searchRequest();
     input.request_id = requestId.toUpperCase();
+    input.claim_id = claimId.toUpperCase();
     input.claim_text = '  120시간 보습\n';
     input.product.name = ' 합성 예시 크림 ';
     const result = validateRegulationSearchRequest(input);
@@ -28,6 +33,7 @@ describe('A → B 공통 요청 계약', () => {
     expect(result.product.functional_types).not.toBe(input.product.functional_types);
     expect(input.claim_text).toBe('  120시간 보습\n');
     expect(input.request_id).toBe(requestId.toUpperCase());
+    expect(input.claim_id).toBe(claimId.toUpperCase());
   });
 
   it('복수 기능성 선택을 두 API에서 동일하게 허용한다', () => {
@@ -36,6 +42,8 @@ describe('A → B 공통 요청 계약', () => {
     const search = validateRegulationSearchRequest(input);
     const verification = validateEvidenceVerificationRequest({ ...input, evidence_file_ids: [fileId] });
     expect(verification.product).toEqual(search.product);
+    expect(verification.request_id).toBe(search.request_id);
+    expect(verification.claim_id).toBe(search.claim_id);
     expect(search.product.functional_types).toEqual(['whitening', 'wrinkle_improvement']);
   });
 
@@ -60,10 +68,50 @@ describe('A → B 공통 요청 계약', () => {
     expect(validateRegulationSearchRequest(input).product.type).toBe('etc');
   });
 
-  it.each(['claim_text', 'request_id', 'product'])('필수 필드 %s가 빠진 요청을 거부한다', (field) => {
+  it.each(['claim_text', 'request_id', 'claim_id', 'product'])('필수 필드 %s가 빠진 요청을 두 API에서 거부한다', (field) => {
     const input: Record<string, unknown> = searchRequest();
     delete input[field];
     expect(() => validateRegulationSearchRequest(input)).toThrow(ContractValidationError);
+    expect(() => validateEvidenceVerificationRequest({ ...input, evidence_file_ids: [fileId] }))
+      .toThrow(ContractValidationError);
+  });
+
+  it.each([
+    undefined, null, '', 'claim-001', 123,
+    'b58c41e2-9ea1-1c28-88af-2aebc95c8f61',
+    'b58c41e2-9ea1-4c28-78af-2aebc95c8f61',
+  ])('UUID v4가 아닌 claim_id %j를 두 API에서 거부한다', (invalidClaimId) => {
+    const input = { ...searchRequest(), claim_id: invalidClaimId };
+    expect(() => validateRegulationSearchRequest(input)).toThrow('claim_id');
+    expect(() => validateEvidenceVerificationRequest({ ...input, evidence_file_ids: [fileId] }))
+      .toThrow('claim_id');
+  });
+
+  it('실제 예시 JSON을 검증하고 동일 주장의 신청·주장 ID를 보존한다', () => {
+    const search = validateRegulationSearchRequest(searchExample);
+    const evidence = validateEvidenceVerificationRequest(evidenceExample);
+    expect(search).toEqual(searchExample);
+    expect(evidence).toEqual(evidenceExample);
+    expect(search.request_id).toBe(evidence.request_id);
+    expect(search.claim_id).toBe(evidence.claim_id);
+  });
+
+  it('같은 신청의 다른 주장 ID를 변경하거나 합치지 않는다', () => {
+    const first = validateRegulationSearchRequest(searchRequest());
+    const anotherClaimId = 'c58c41e2-9ea1-4c28-88af-2aebc95c8f61';
+    const second = validateEvidenceVerificationRequest({
+      ...searchRequest(), claim_id: anotherClaimId, evidence_file_ids: [fileId],
+    });
+    expect(second.request_id).toBe(first.request_id);
+    expect(first.claim_id).toBe(claimId);
+    expect(second.claim_id).toBe(anotherClaimId);
+  });
+
+  it('파일 접근 토큰이 두 요청의 JSON 본문에 들어오면 거부한다', () => {
+    const input = { ...searchRequest(), access_token: 'synthetic-token-in-wrong-location' };
+    expect(() => validateRegulationSearchRequest(input)).toThrow(ContractValidationError);
+    expect(() => validateEvidenceVerificationRequest({ ...input, evidence_file_ids: [fileId] }))
+      .toThrow(ContractValidationError);
   });
 
   it('빈 문구·제품명과 UUID v4가 아닌 신청 ID를 거부한다', () => {
@@ -94,9 +142,10 @@ describe('A → B 공통 요청 계약', () => {
 describe('증빙 검증 파일 ID 계약', () => {
   it('증빙 UUID를 소문자로 정규화하고 1개와 4개 경계를 허용한다', () => {
     const one = validateEvidenceVerificationRequest({
-      ...searchRequest(), evidence_file_ids: [fileId.toUpperCase()],
+      ...searchRequest(), claim_id: claimId.toUpperCase(), evidence_file_ids: [fileId.toUpperCase()],
     });
     expect(one.evidence_file_ids).toEqual([fileId]);
+    expect(one.claim_id).toBe(claimId);
     const four = Array.from({ length: 4 }, (_, i) => `f73e832d-6e71-4a92-8c9e-1f97d59b83a${i}`);
     expect(validateEvidenceVerificationRequest({ ...searchRequest(), evidence_file_ids: four })
       .evidence_file_ids).toEqual(four);
