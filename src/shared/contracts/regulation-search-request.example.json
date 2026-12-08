@@ -1,0 +1,9 @@
+{
+  "request_id": "550e8400-e29b-41d4-a716-446655440000",
+  "claim_text": "120시간 보습",
+  "product": {
+    "name": "합성 예시 크림",
+    "type": "skin_care",
+    "functional_types": ["non_functional"]
+  }
+}

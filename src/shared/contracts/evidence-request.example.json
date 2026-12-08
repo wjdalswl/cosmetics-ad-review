@@ -1,14 +1,13 @@
 {
-  "schema_version": "0.1",
-  "request_id": "demo-request-001",
-  "claim_id": "claim-001",
-  "claim_text": "1회 사용으로 120시간 보습",
+  "request_id": "550e8400-e29b-41d4-a716-446655440000",
+  "claim_text": "120시간 보습",
   "product": {
     "name": "합성 예시 크림",
-    "functional_status": "unknown",
-    "functional_types": []
+    "type": "skin_care",
+    "functional_types": ["non_functional"]
   },
-  "required_evidence_types": ["study_report"],
-  "checks": ["product_identity", "usage_conditions", "measurement_time", "endpoint"],
-  "document_ids": []
+  "evidence_file_ids": [
+    "f73e832d-6e71-4a92-8c9e-1f97d59b83a0",
+    "e2b492c8-4c13-47d0-a65f-2ec8bc354a91"
+  ]
 }
