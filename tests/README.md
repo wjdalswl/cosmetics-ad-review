@@ -12,4 +12,4 @@ Node.js 22.12 이상(22 LTS)에서 `npm ci` 후 `npm run check`로 타입·테�
 - `npm run test:metadata`: GitHub 자동화 테스트입니다.
 - `npm run build`: `wrangler deploy --dry-run`이며 실제 배포하지 않습니다.
 
-PDF 바이트 왕복 테스트는 추출 정확도나 증빙 판정 정확도 검증이 아닙니다. B의 PDF 처리와 MCP 연결은 구현 후 별도로 검증합니다.
+`tests/evidence-extraction.test.ts`는 합성 보고서의 페이지별 한글 인용·표 수치와 단위, 빈 페이지와 스캔 페이지, R2 조회 실패·손상 파일과 정상 파일의 동시 처리를 검증합니다.
