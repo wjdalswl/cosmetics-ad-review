@@ -93,7 +93,7 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 ## 일시적인 MCP 클라이언트 기능 진단
 
-`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. staging 실측을 마쳐 저장소의 설정을 `false`로 되돌렸습니다. **이 종료 설정의 staging 재배포는 아직 수행하지 않았습니다.** 로컬·production의 기본값은 꺼짐입니다.
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. staging 실측을 마쳐 설정을 `false`로 되돌리고, 커밋 `68faf43`의 [진단 종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)를 완료했습니다. 로컬·production의 기본값은 꺼짐입니다.
 
 로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
 

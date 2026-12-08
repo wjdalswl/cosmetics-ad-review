@@ -138,7 +138,7 @@ no real efficacy evidence.
 
 사용자의 최신 기준은 **새 화면이나 별도 업로드 화면을 만들지 않고 채팅 첨부를 유지하며, 다른 회사의 기존 서비스에서도 API로 연동할 수 있는 형태**입니다. 회사의 기존 채팅에서 받은 PDF를 빌더 배포 API의 `files`로 전달하고 Session Workspace에서 원본을 처리하는 흐름은 별도 업로드 화면이 필요 없는 후보입니다. [공식 Endpoint 파일 첨부 규약](https://docs.be-myagent.ai/provider-guide/testing/endpoints#sessions-and-files)은 `POST /agent/v1/run`에 `filename`·`mime_type`·`data_base64`를 담은 `files` 배열을 보내도록 안내하며 API 키의 `files` 권한이 필요합니다. 다만 현재까지 이 후보의 실행은 검증하지 않았습니다. Workspace에서 Worker/R2로 원본을 보내는 외부 전송 방식과 권한도 별도로 검증해야 합니다. 사용자 채팅에서 파일을 받는 방식과 빌더 API로 전달하는 방식은 해당 회사의 기존 연동 지점에서 확인해야 합니다.
 
-릴리즈 `0.1.0`은 다시 확인했을 때도 플랫폼 운영자 검수 중이었으며 배포 버튼은 비활성화 상태였습니다. 임시 테스트 브라우저 탭은 닫았고 빌더 구성 변경은 남기지 않았습니다. 실측 후 저장소의 staging 진단 설정을 `false`로 되돌렸으며, 해당 종료 설정의 원격 재배포는 아직 수행하지 않았습니다.
+릴리즈 `0.1.0`은 다시 확인했을 때도 플랫폼 운영자 검수 중이었으며 배포 버튼은 비활성화 상태였습니다. 임시 테스트 브라우저 탭은 닫았고 빌더 구성 변경은 남기지 않았습니다. 실측 후 staging 진단 설정을 `false`로 되돌리고, 커밋 `68faf43`의 [진단 종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)를 완료했습니다.
 
 ## 기존 A 업로드 API의 공개 PDF 확인
 
