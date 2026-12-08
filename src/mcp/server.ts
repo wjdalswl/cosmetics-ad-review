@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { secretMatches } from '../shared/storage/evidence';
+import { MAX_MCP_REQUEST_BYTES, observeMcpRequest } from './diagnostics';
 
 const MAX_TEXT_LENGTH = 2_000;
 const PRIVATE_HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -23,7 +24,7 @@ function createServer(): McpServer {
 }
 
 // The SDK creates a fresh server per exchange, including 2025-era stateless clients.
-const handler = createMcpHandler(createServer, { legacy: 'stateless', maxRequestBodySize: 32 * 1024 });
+const handler = createMcpHandler(createServer, { legacy: 'stateless', maxRequestBodySize: MAX_MCP_REQUEST_BYTES });
 
 function rejected(status: number, message: string): Response {
   return Response.json({ jsonrpc: '2.0', id: null, error: { code: -32000, message } }, {
@@ -32,7 +33,7 @@ function rejected(status: number, message: string): Response {
   });
 }
 
-export async function handleMcpRequest(request: Request, apiKey?: string): Promise<Response> {
+export async function handleMcpRequest(request: Request, apiKey?: string, diagnostics = false): Promise<Response> {
   // Server-to-server clients need no Origin. Browser origins must match this endpoint exactly.
   const origin = request.headers.get('Origin');
   if (origin !== null && origin !== new URL(request.url).origin) {
@@ -45,7 +46,9 @@ export async function handleMcpRequest(request: Request, apiKey?: string): Promi
   if (!token || token.length > 512 || !await secretMatches(token, apiKey)) {
     return rejected(401, 'MCP 인증 정보를 확인해 주세요.');
   }
+  const observation = diagnostics ? await observeMcpRequest(request) : undefined;
   const response = await handler.fetch(request);
+  if (observation) console.info('mcp_client_capability_probe', JSON.stringify({ ...observation, http_status: response.status }));
   const headers = new Headers(response.headers);
   for (const [name, value] of Object.entries(PRIVATE_HEADERS)) headers.set(name, value);
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });

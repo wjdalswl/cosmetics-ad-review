@@ -91,6 +91,16 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 작은 PDF 한 개의 성공은 최대 40MiB 업로드·동시 요청·대량 정리 성능 검증과 다릅니다. 실제 빌더의 인증 헤더·도구 호출·결과 표시는 [빌더 체크리스트](../builder/README.md)에서 별도로 확인합니다.
 
+## 일시적인 MCP 클라이언트 기능 진단
+
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 현재 staging 실측에만 켜 두었으며 확인 후 `false`로 되돌리고 재배포합니다. 로컬·production의 기본값은 꺼짐입니다.
+
+로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
+
+`initialize`와 실제 `tools/call`을 각각 관찰합니다. 현재 legacy stateless 서버는 호출마다 새로 생성되므로 `absent_on_request`는 지원하지 않는다는 뜻이 아니라 그 호출에 선언이 없다는 뜻입니다. 최신 프로토콜은 요청별 `_meta`의 선언을 확인합니다. 파일 관련 필드 진단은 정해 둔 키의 존재만 확인하므로 `false`만으로 모든 파일 전달 경로가 없다고 단정하지 않습니다.
+
+MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전송 테스트의 조건이며 전송 성공 자체가 아닙니다. [MCP Apps 명세](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 참고합니다.
+
 ## 공모전 제출 버전 운영
 
 공모전 제출 주소는 Cloudflare의 MCP 주소가 아니라 **빌더에 배포한 에이전트의 운영 엔드포인트**입니다. 제출용 빌더는 production에, 개발용 빌더는 staging에 연결합니다. 테스트 환경 배포만으로 작품 제출이 완료되지 않습니다.

@@ -37,7 +37,8 @@
         }
       ],
       "vars": {
-        "EVIDENCE_RETENTION_DAYS": "7"
+        "EVIDENCE_RETENTION_DAYS": "7",
+        "MCP_CAPABILITY_DIAGNOSTICS": "true"
       }
     },
     "production": {
