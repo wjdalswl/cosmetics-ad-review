@@ -132,13 +132,29 @@ no real efficacy evidence.
 | 확인 대상 파일 필드 | `metadata_file_fields_present`, `argument_file_fields_present` 모두 `false` |
 | 채팅 PDF 결과 | 합성 입력 표식과 추출 본문 표시. 원본 PDF의 Worker 전달은 확인되지 않음 |
 
-최신 프로토콜의 호출별 선언을 읽은 결과이므로 legacy stateless 서버에서 `initialize` 정보를 잃어서 미지원으로 오판한 결과가 아닙니다. 진단 로그는 고정 이벤트와 허용한 지원 여부·버전·출처·HTTP 상태만 출력했으며 요청 원문, 인증 헤더, 사용자·파일 식별자와 경로는 기록하지 않았습니다. 파일 필드 확인은 정해 둔 키만 대상으로 하므로 플랫폼 전체의 원본 전달 기능이 없다고 확대하지 않습니다.
+최신 프로토콜의 호출별 선언을 읽었으므로 legacy stateless 서버에서 `initialize` 정보를 잃은 결과는 아닙니다. 그러나 이때 서버는 echo만 제공하고 파일 확장을 광고하지 않았으므로 **선언 부재만으로 클라이언트의 파일 확장 지원 여부를 판정할 수 없습니다.** 진단 로그는 허용한 지원 여부·버전·출처·HTTP 상태만 출력했고 원문·인증 헤더·파일 식별자·경로는 기록하지 않았습니다. 아래에서 서버 광고 후 실제 파일 호출을 추가 시험했습니다.
 
-공식 연동 안내의 `list_missing_features`에서는 사용자가 새 입력 블록을 등록하는 기능을 사용할 수 없는 것으로 안내됐습니다. 또한 이번 클라이언트 호출에는 MCP 파일 전송 확장 지원 선언이 없었으므로 서버에 파일 도구만 추가해서 원본 첨부를 받을 수 있다고 가정하지 않습니다. MCP Apps도 지원 선언이 없었으며, 사용자가 새 업로드 화면을 원하지 않으므로 Apps 업로드 UI는 추진하지 않습니다.
+공식 연동 안내의 `list_missing_features`에서는 사용자가 새 입력 블록을 등록하는 기능을 사용할 수 없는 것으로 안내됐습니다. MCP Apps는 지원 선언이 없었으며 사용자가 새 업로드 화면을 원하지 않으므로 Apps 업로드 UI는 추진하지 않습니다. 파일 확장은 이 초기 관찰과 아래 적극 시험을 구분합니다.
 
 사용자의 최신 기준은 **새 화면이나 별도 업로드 화면을 만들지 않고 채팅 첨부를 유지하며, 다른 회사의 기존 서비스에서도 API로 연동할 수 있는 형태**입니다. 회사의 기존 채팅에서 받은 PDF를 빌더 배포 API의 `files`로 전달하고 Session Workspace에서 원본을 처리하는 흐름은 별도 업로드 화면이 필요 없는 후보입니다. [공식 Endpoint 파일 첨부 규약](https://docs.be-myagent.ai/provider-guide/testing/endpoints#sessions-and-files)은 `POST /agent/v1/run`에 `filename`·`mime_type`·`data_base64`를 담은 `files` 배열을 보내도록 안내하며 API 키의 `files` 권한이 필요합니다. 다만 현재까지 이 후보의 실행은 검증하지 않았습니다. Workspace에서 Worker/R2로 원본을 보내는 외부 전송 방식과 권한도 별도로 검증해야 합니다. 사용자 채팅에서 파일을 받는 방식과 빌더 API로 전달하는 방식은 해당 회사의 기존 연동 지점에서 확인해야 합니다.
 
 릴리즈 `0.1.0`은 다시 확인했을 때도 플랫폼 운영자 검수 중이었으며 배포 버튼은 비활성화 상태였습니다. 임시 테스트 브라우저 탭은 닫았고 빌더 구성 변경은 남기지 않았습니다. 실측 후 staging 진단 설정을 `false`로 되돌리고, 커밋 `68faf43`의 [진단 종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)를 완료했습니다.
+
+## 파일 확장 광고 후 원본 전달 적극 시험
+
+커밋 `6ce992e`를 [시험 배포 #48084301581](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48084301581)로 staging에 배포했습니다. 서버가 `maxInlineBytes: 8192`를 광고하고 `x-mcp-file` 도구를 제공한 상태를 시험했으며, 구현하지 않은 외부 업로드 `upload`는 광고하지 않았습니다. 빌더 리소스를 기존 인증 그대로 다시 저장해 두 도구로 갱신하고, MCP 테스트 Agent에서 `probe_pdf_original`을 선택했습니다. 모델은 `claude-haiku-5-5`였습니다.
+
+| 시험 | 결과 |
+| --- | --- |
+| 서버 원격 직접 확인 | `server/discover`·`tools/list` HTTP 200, inline 8KiB 광고·`x-mcp-file` 확인. 합성 PDF 직접 호출은 `matched: true`, `received_bytes: 1997` |
+| Playground 원본 첨부, 23:44:20 KST·7.3초 | 모델이 원본 첨부 연결 불가를 안내하고 도구를 호출하지 않음 |
+| 동일 PDF와 메타데이터를 함께 제공한 대조, 23:45:41 KST·8.7초 | 실제 `tools/call` HTTP 200, `matched: false`, `outcome: not_received`, `received_bytes: 0`. 고정 진단 이벤트에서도 확인 |
+
+대조 요청에 준 ID `synthetic-probe-file`은 시험용 문자열이며 플랫폼 파일 ID가 아닙니다. 파일명·MIME·크기도 직접 제공했지만 base64를 생성하거나 원본으로 꾸미지 않았습니다. 빌더의 실제 `server/discover`·`tools/list`·`tools/call`은 `2026-07-28`로 관찰됐습니다. 파일·UI 확장 지원 선언은 없었고, 대조 호출의 `argument_file_fields_present`만 `true`였습니다. 이는 파일 객체가 들어왔다는 뜻이며 원본 바이트 수신을 뜻하지 않습니다.
+
+**현재 Playground 채팅 첨부 → 이번 inline 8KiB 파일 확장 시험에서 원본 자동 연결은 확인되지 않았습니다.** 원격 직접 호출의 성공은 서버 수신 기능 검증이며 빌더 전달 성공이 아닙니다. 플랫폼 전체 미지원이나 대용량 외부 업로드의 불가능까지 단정하지 않습니다. 사용자의 원본 필수·새 업로드 UI 배제 기준은 유지합니다.
+
+시험 Agent는 원래 echo 지시문·echo 도구만으로 복원하고 저장 후 다시 불러와 4개 카드·3개 연결을 확인했습니다. 최종 파트너 구성은 변경하지 않았습니다. 저장소의 두 시험 플래그는 `false`로 되돌렸지만 **종료 설정 재배포와 빌더 리소스 도구 캐시 정리는 아직 수행하지 않았습니다.**
 
 ## 기존 A 업로드 API의 공개 PDF 확인
 

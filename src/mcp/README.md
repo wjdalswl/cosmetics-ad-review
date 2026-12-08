@@ -83,7 +83,9 @@ SSE 응답에서는 `data:` 다음 JSON을 확인합니다. 정상 호출의 `re
 
 시험에는 [지정된 합성 PDF](../../tests/fixtures/README.md)만 첨부합니다. 빌더가 원본을 `file.data`의 base64로 채우는지 확인하며 모델에게 base64·파일 참조를 생성하거나 추측하게 하지 않습니다. 결과와 `mcp_file_extension_probe` 로그는 일치 여부·고정된 결과 코드·수신 바이트 수만 담습니다. 본문이 없으면 `not_received`, 변조·재생성한 PDF는 `content_mismatch`입니다. 파일 저장·R2 연결·외부 전송·광고 검토는 하지 않습니다.
 
-staging 설정에 파일 시험과 기능 진단을 일시적으로 켜 두었으며 **이 시험 도구의 실제 빌더 호출은 아직 검증하지 않았습니다.** 관찰 후 두 플래그를 `false`로 되돌리고 재배포합니다. 이 작은 파일의 inline 시험 실패만으로 다른 원본 전송 경로까지 불가능하다고 판단하지 않습니다. [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 시험하는 도구이며 정식 증빙 접수 API가 아닙니다.
+2026-12-08 원격 직접 호출은 원본 1,997 bytes에 `matched: true`를 반환했습니다. 반면 실제 빌더 Playground에서 같은 PDF를 첨부한 대조 호출은 `not_received`, `received_bytes: 0`이었습니다. 서버의 확장 광고·도구 스키마를 제공한 뒤에도 이번 채팅 첨부의 원본은 자동 연결되지 않았습니다. [실측 범위](../../builder/partner-setup.md#파일-확장-광고-후-원본-전달-적극-시험)를 참고하세요.
+
+저장소의 두 플래그는 다시 `false`이며 로컬·production의 기본값도 꺼짐입니다. **이번 종료 설정의 staging 재배포는 아직 수행하지 않았습니다.** 작은 파일의 inline 시험 결과만으로 대용량 외부 업로드나 다른 원본 전송 경로까지 불가능하다고 판단하지 않습니다. [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 시험하는 도구이며 정식 증빙 접수 API가 아닙니다.
 
 Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo` 목록 조회·호출·결과 표시를 확인했습니다. 2026-12-08 Actions의 staging 재배포 후에도 편집기 출력과 도구 실행 로그를 확인했습니다. 재현 절차는 [빌더 연결 안내](../../builder/README.md#재배포-후-연결-확인), 대상 커밋과 원격 검사 결과는 [배포 기록](../../docs/cloudflare-deployment.md#최초-actions-배포-확인-2026-12-08)에 남깁니다.
 

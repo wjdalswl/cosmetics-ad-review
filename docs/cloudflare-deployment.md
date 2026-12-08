@@ -93,7 +93,7 @@ GitHub 저장소 Settings → Environments에 `staging`, `production`을 각각 
 
 ## 일시적인 MCP 클라이언트 기능 진단
 
-`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. staging 실측을 마쳐 설정을 `false`로 되돌리고, 커밋 `68faf43`의 [진단 종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)를 완료했습니다. 로컬·production의 기본값은 꺼짐입니다.
+`MCP_CAPABILITY_DIAGNOSTICS="true"`일 때만 인증을 통과한 MCP 요청의 지원 선언을 `mcp_client_capability_probe` 이벤트로 기록합니다. 초기 선언 관찰은 커밋 `68faf43`의 [종료 배포 #48082567139](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48082567139)로 마쳤고, 아래 파일 확장 시험에서 다시 켰습니다. 현재 저장소의 진단·파일 시험 두 플래그는 `false`지만 **이번 종료 설정의 staging 재배포는 아직 수행하지 않았습니다.** 로컬·production의 기본값도 꺼짐입니다.
 
 로그에는 허용된 프로토콜 버전·지원 여부·진단 출처·HTTP 상태만 담습니다. 요청 본문, 토큰, 파일명·경로·URL, 사용자 문구와 식별자는 출력하지 않습니다. Wrangler tail을 볼 때도 이 이벤트의 요약만 필터링하고 tail의 전체 요청 정보를 출력·저장하지 않습니다. 기존 32KiB 요청 제한·인증·echo·SSE 응답은 유지합니다.
 
@@ -101,7 +101,9 @@ legacy 클라이언트는 `initialize`와 실제 `tools/call`을 구분해서 �
 
 2026-12-08 커밋 `6454a64`를 [GitHub Actions #48081542646](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48081542646)으로 staging에 배포한 뒤 기존 MCP 테스트 Agent의 편집기 echo와 Playground 합성 PDF 첨부를 실행했습니다. `tools/list`·`tools/call`은 HTTP 200이었고, `2026-07-28` 프로토콜의 `request_envelope`에서 지원 선언을 확인했습니다. 이 방식에는 별도 `initialize` 관찰이 필요하지 않았습니다.
 
-실측 요청은 파일 전송 확장·MCP Apps HTML UI·elicitation·roots를 선언하지 않았으며, 확인 대상으로 정한 메타데이터·인자의 파일 필드도 없었습니다. PDF 실행 결과에 입력 표식과 추출 본문이 나왔지만 원본 PDF의 Worker 전송 성공을 뜻하지 않습니다. [상세 관찰과 남은 경로](../builder/partner-setup.md#mcp-클라이언트-지원-선언-실측)를 참고합니다.
+초기 실측 요청은 파일 전송 확장·MCP Apps HTML UI·elicitation·roots를 선언하지 않았습니다. 당시 서버도 파일 확장을 광고하지 않았으므로 그 결과만으로 클라이언트 미지원을 판단할 수 없습니다. PDF 추출 본문 표시 역시 원본 전송 성공을 뜻하지 않습니다.
+
+이후 `6ce992e`를 [적극 시험 배포 #48084301581](https://github.com/wjdalswl/cosmetics-ad-review/actions/runs/48084301581)로 배포해 inline 8KiB 광고와 `x-mcp-file` 도구를 제공했습니다. 원격 직접 호출은 합성 원본 1,997 bytes와 일치했지만, 빌더 Playground의 실제 대조 호출은 HTTP 200·`not_received`·0 bytes였습니다. 빌더의 `server/discover` 호출도 확인했습니다. [적극 시험 결과와 한계](../builder/partner-setup.md#파일-확장-광고-후-원본-전달-적극-시험)를 참고하며, 이를 플랫폼 전체 또는 대용량 외부 업로드의 미지원으로 확대하지 않습니다.
 
 MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전송 테스트의 조건이며 전송 성공 자체가 아닙니다. [MCP Apps 명세](https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx), [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 참고합니다.
 
@@ -115,7 +117,7 @@ MCP Apps의 HTML UI 지원이나 파일 확장 선언은 후속 원본 PDF 전�
 
 ## 최초 Actions 배포 확인 (2026-12-08)
 
-아래는 최초 Actions 배포 기록입니다. 이후 파일 전달 조사용 `6454a64` 배포와 진단 종료 설정의 재배포 여부는 위 진단 절차에서 따로 관리합니다.
+아래는 최초 Actions 배포 기록입니다. 이후 파일 전달 조사 배포와 시험 종료 설정의 재배포 여부는 위 진단 절차에서 따로 관리합니다.
 
 | 항목 | 확인한 값 |
 | --- | --- |
