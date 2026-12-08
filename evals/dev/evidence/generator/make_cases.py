@@ -306,6 +306,8 @@ def main():
     datasets = {p: simdata.generate(p) for p in ["normal", "fade"]}
     (ROOT / "generator" / "simdata-output.json").write_text(json.dumps(datasets, ensure_ascii=False, indent=1), encoding="utf-8")
     exps = [make_case(d, datasets) for d in CASE_DEFS] + special_cases()
+    # Case 13 is an independently authored narrative fixture.
+    exps.append(json.loads((ROOT / "cases/case-13-narrative-report/expected.json").read_text(encoding="utf-8")))
     manifest = {"data_version": DATA_VERSION, "synthetic": True,
                 "seeds": {k: v["seed"] for k, v in datasets.items()},
                 "cases": [{"case_id": e["case_id"], "description": e["description"], "changed_condition": e["changed_condition"],

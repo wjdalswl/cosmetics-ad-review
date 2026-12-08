@@ -34,8 +34,11 @@ for exp_path in sorted((ROOT / "cases").glob("*/expected.json")):
     cid = e["case_id"]
     folder = exp_path.parent
     ok(e["expected_status"]["value"] in VALID, f"{cid}: 종합 상태값 오류")
-    ok(e["request"]["checks"] == CHECKS, f"{cid}: checks 코드 불일치")
-    ok(e["request"]["document_ids"] == [d["document_id"] for d in e["documents"]], f"{cid}: document_ids 불일치")
+    if "document_ids" in e["request"]:
+        ok(e["request"]["checks"] == CHECKS, f"{cid}: checks 코드 불일치")
+        ok(e["request"]["document_ids"] == [d["document_id"] for d in e["documents"]], f"{cid}: document_ids 불일치")
+    else:
+        ok(len(e["request"]["evidence_file_ids"]) == len(e["documents"]), f"{cid}: 파일 참조 개수 불일치")
     for c in e["expected_comparisons"]:
         ok(c["status"] in VALID - {None, "partial", "error"}, f"{cid}: 항목 상태값 오류 {c['status']}")
         ok(c["field"] in CHECKS, f"{cid}: field 오류 {c['field']}")
