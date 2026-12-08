@@ -12,6 +12,11 @@ test('blank template comments and headings do not cause labels', () => {
   assert.equal(selectLabel({ title: '검토 요청', body: '<!-- 예시: [Fix] 오류 수정하기 -->\n## 검증\n## 테스트\n- [ ] 작업\n> 테스트 추가 예시' }), undefined);
 });
 
+test('GitHub null bodies are treated as empty content', () => {
+  assert.equal(selectLabel({ title: '검토 요청', body: null }), undefined);
+  assert.deepEqual(selectAssignees({ author: 'wjdalswl', body: null }), ['wjdalswl']);
+});
+
 test('content classification and conservative path fallback work', () => {
   assert.equal(selectLabel({ title: '보고서 검색 기능 추가하기' }), 'Feat ✨');
   assert.equal(selectLabel({ title: '인용 오류 수정하기' }), 'Fix 🐛');
@@ -52,4 +57,19 @@ test('sync changes only managed labels and preserves an existing assignee', asyn
   } } };
   await syncMetadata({ github, context: { repo: { owner: 'wjdalswl', repo: 'cosmetics-ad-review' }, payload: { issue: { number: 7 } } }, core: { info() {} } });
   assert.deepEqual(calls, [['addLabels', ['Fix 🐛']], ['removeLabel', 'Feat ✨']]);
+});
+
+test('only opened events auto-assign; edits and reopening preserve an empty list', async () => {
+  for (const action of ['opened', 'edited', 'reopened', 'synchronize', 'ready_for_review']) {
+    const calls = [];
+    const github = { rest: { issues: {
+      get: async () => ({ data: { number: 9, title: '[Docs] 안내 문서 작성하기', body: null, labels: [], assignees: [], user: { login: 'wjdalswl', type: 'User' } } }),
+      addLabels: async (input) => calls.push(['addLabels', input.labels]),
+      removeLabel: async (input) => calls.push(['removeLabel', input.name]),
+      addAssignees: async (input) => calls.push(['addAssignees', input.assignees]),
+    } } };
+    await syncMetadata({ github, context: { repo: { owner: 'wjdalswl', repo: 'cosmetics-ad-review' }, payload: { action, issue: { number: 9 } } }, core: { info() {} } });
+    assert.deepEqual(calls.filter(([method]) => method === 'addAssignees'), action === 'opened' ? [['addAssignees', ['wjdalswl']]] : [], action);
+    assert.deepEqual(calls.filter(([method]) => method === 'addLabels'), [['addLabels', ['Docs 📃']]], action);
+  }
 });

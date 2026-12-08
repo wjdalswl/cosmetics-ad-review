@@ -6,7 +6,7 @@ const members = { A: 'wjdalswl', B: 'sunnny619' };
 const allowed = new Set(Object.values(members));
 
 function withoutComments(text = '') {
-  return text.replace(/<!--[\s\S]*?-->/g, '');
+  return typeof text === 'string' ? text.replace(/<!--[\s\S]*?-->/g, '') : '';
 }
 
 function contentLines(body = '') {
@@ -81,11 +81,13 @@ async function syncMetadata({ github, context, core }) {
       }
     }
   }
-  const assignees = selectAssignees({
+  // Only initial creation assigns a teammate. A later edit must preserve an
+  // intentionally empty assignee list just as it preserves an existing one.
+  const assignees = context.payload.action === 'opened' ? selectAssignees({
     body: item.body || '', branch: pr?.head?.ref || '', author: item.user?.login,
     authorType: item.user?.type, assignees: item.assignees || [],
     isFork: Boolean(pr && pr.head?.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`),
-  });
+  }) : [];
   if (assignees.length) await github.rest.issues.addAssignees({ ...issueParams, assignees });
   core.info(`Metadata checked for #${item.number}: type=${selected || 'unchanged'}, assignee=${assignees.join(',') || 'unchanged'}`);
 }

@@ -41,3 +41,13 @@ git switch -c '#12/b-document-parser'
 - [리뷰 기준](docs/code-review-standards.md)
 
 API 키, 실제 신청자 정보, 비공개 보고서, 업로드 파일과 생성된 벡터 인덱스는 커밋하지 않습니다. 공개 가능한 합성 예시와 재현 가능한 코드를 관리합니다.
+
+## 현재 실행할 수 있는 검사
+
+Node.js 22에서 추가 패키지 설치 없이 GitHub 메타데이터 자동화를 검사할 수 있습니다.
+
+```bash
+node --test tests/metadata.test.cjs
+```
+
+CI는 이 검사와 PR 브랜치 이름을 확인합니다. 제품 기능의 실행·타입 검사·빌드 명령은 실제 구현 및 의존성을 추가할 때 정의합니다.
