@@ -16,7 +16,7 @@ function hasFileField(value: Record<string, unknown> | undefined): boolean {
 function summarize(body: unknown) {
   const message = record(body);
   const phase = message?.method;
-  if (phase !== 'initialize' && phase !== 'tools/list' && phase !== 'tools/call') return undefined;
+  if (phase !== 'initialize' && phase !== 'server/discover' && phase !== 'tools/list' && phase !== 'tools/call') return undefined;
   const params = record(message?.params);
   const meta = record(params?._meta);
   const initialize = phase === 'initialize';

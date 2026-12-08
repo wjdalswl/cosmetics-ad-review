@@ -8,6 +8,7 @@ export interface Env {
   UPLOAD_API_KEY?: string;
   MCP_API_KEY?: string;
   MCP_CAPABILITY_DIAGNOSTICS?: string;
+  MCP_FILE_EXTENSION_PROBE?: string;
   EVIDENCE_RETENTION_DAYS?: string;
 }
 
@@ -78,7 +79,8 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const path = new URL(request.url).pathname;
-      if (path === '/mcp') return await handleMcpRequest(request, env.MCP_API_KEY, env.MCP_CAPABILITY_DIAGNOSTICS === 'true');
+      if (path === '/mcp') return await handleMcpRequest(request, env.MCP_API_KEY,
+        env.MCP_CAPABILITY_DIAGNOSTICS === 'true', env.MCP_FILE_EXTENSION_PROBE === 'true');
       if (path === '/api/evidence') {
         if (request.method !== 'POST') return json({ error: { code: 'METHOD_NOT_ALLOWED', message: 'POST 요청을 사용해 주세요.' } }, 405, { Allow: 'POST' });
         if (!env.UPLOAD_API_KEY || env.UPLOAD_API_KEY.length < 32) {

@@ -77,7 +77,15 @@ SSE 응답에서는 `data:` 다음 JSON을 확인합니다. 정상 호출의 `re
 
 ## 빌더 연결과 다음 작업
 
-Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo` 목록 조회·호출·결과 표시를 확인했습니다. 2026-12-08 Actions의 staging 재배포 후에도 편집기 출력과 도구 실행 로그를 확인했습니다. 재현 절차는 [빌더 연결 안내](../../builder/README.md#재배포-후-연결-확인), 대상 커밋과 원격 검사 결과는 [배포 기록](../../docs/cloudflare-deployment.md#현재-확인한-상태-2026-12-08)에 남깁니다.
+### 합성 PDF 파일 입력 확장 시험
+
+`MCP_FILE_EXTENSION_PROBE="true"`인 환경의 `2026-07-28` 요청에서만 `probe_pdf_original`을 추가합니다. `server/discover`는 실험적 `io.modelcontextprotocol/files`의 `maxInlineBytes: 8192`를 광고하고 `tools/list`는 `file` 객체에 `x-mcp-file`을 표시합니다. 외부 업로드를 뜻하는 `upload`는 광고하지 않습니다. 기본 `echo`·인증·32KiB 요청 제한은 유지하며 legacy에는 추가 도구를 노출하지 않습니다.
+
+시험에는 [지정된 합성 PDF](../../tests/fixtures/README.md)만 첨부합니다. 빌더가 원본을 `file.data`의 base64로 채우는지 확인하며 모델에게 base64·파일 참조를 생성하거나 추측하게 하지 않습니다. 결과와 `mcp_file_extension_probe` 로그는 일치 여부·고정된 결과 코드·수신 바이트 수만 담습니다. 본문이 없으면 `not_received`, 변조·재생성한 PDF는 `content_mismatch`입니다. 파일 저장·R2 연결·외부 전송·광고 검토는 하지 않습니다.
+
+staging 설정에 파일 시험과 기능 진단을 일시적으로 켜 두었으며 **이 시험 도구의 실제 빌더 호출은 아직 검증하지 않았습니다.** 관찰 후 두 플래그를 `false`로 되돌리고 재배포합니다. 이 작은 파일의 inline 시험 실패만으로 다른 원본 전송 경로까지 불가능하다고 판단하지 않습니다. [파일 전송 draft](https://github.com/modelcontextprotocol/experimental-ext-file-uploads/blob/main/specification/draft/file-uploads.md)를 시험하는 도구이며 정식 증빙 접수 API가 아닙니다.
+
+Be My Agent에서 Streamable HTTP와 비밀 인증 헤더를 설정하고 `echo` 목록 조회·호출·결과 표시를 확인했습니다. 2026-12-08 Actions의 staging 재배포 후에도 편집기 출력과 도구 실행 로그를 확인했습니다. 재현 절차는 [빌더 연결 안내](../../builder/README.md#재배포-후-연결-확인), 대상 커밋과 원격 검사 결과는 [배포 기록](../../docs/cloudflare-deployment.md#최초-actions-배포-확인-2026-12-08)에 남깁니다.
 
 새 연결을 만들 때는 해당 환경의 `/mcp` 주소와 `Authorization: Bearer <MCP_API_KEY>`를 빌더의 서버 연결 설정에 넣습니다. 프롬프트에 키를 넣지 않습니다.
 
